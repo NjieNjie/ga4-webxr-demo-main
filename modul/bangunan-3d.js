@@ -522,16 +522,16 @@
     Object.keys(uiButtonRefs.mode).forEach((k) => {
       const btn = uiButtonRefs.mode[k];
       if (!btn) return;
-      btn.setAttribute('color', k === mode ? (k === 'hapus' ? '#dc2626' : '#0284c7') : '#1e293b');
+      btn.setAttribute('color', k === mode ? (k === 'hapus' ? '#b43e35' : '#1f6353') : '#213630');
     });
     Object.keys(uiButtonRefs.shape).forEach((k) => {
       const btn = uiButtonRefs.shape[k];
-      if (btn) btn.setAttribute('color', k === activeShape ? '#0284c7' : '#1e293b');
+      if (btn) btn.setAttribute('color', k === activeShape ? '#1f6353' : '#213630');
     });
     Object.keys(uiButtonRefs.color).forEach((hex) => {
       const ref = uiButtonRefs.color[hex];
       if (!ref || !ref.ring) return;
-      ref.ring.setAttribute('color', hex.toLowerCase() === activeColor.toLowerCase() ? '#ffffff' : '#0f172a');
+      ref.ring.setAttribute('color', hex.toLowerCase() === activeColor.toLowerCase() ? '#f6f1e7' : '#13221e');
     });
 
     // Sinkronkan HUD 2D HTML
@@ -554,9 +554,9 @@
     for (let i = 0; i <= GRID_N; i++) {
       const p = -half + i * STEP;
       const edge = i === 0 || i === GRID_N || i === 5;
-      const r = edge ? 0.35 : 0.22;
-      const g = edge ? 0.72 : 0.45;
-      const b = edge ? 0.98 : 0.68;
+      const r = edge ? 0.78 : 0.38;
+      const g = edge ? 0.65 : 0.48;
+      const b = edge ? 0.42 : 0.44;
       pts.push(p, 0.004, -half, p, 0.004, half);
       cols.push(r, g, b, r, g, b);
       pts.push(-half, 0.004, p, half, 0.004, p);
@@ -732,13 +732,14 @@
     const panel = el('a-entity', { id: 'vr-build-panel', position: '-2.78 1.56 -2.25', rotation: '0 28 0' }, station);
     const panelBoard = el('a-entity', { position: '0 0 -0.04' }, panel);
     el('a-box', {
-      width: '1.88', height: '2.22', depth: '0.08', color: '#0b1324',
-      'smartboard-surface': 'accentColor: #14b8a6'
+      width: '1.88', height: '2.22', depth: '0.08', color: '#162722',
+      'smartboard-surface': 'accentColor: #c89b52'
     }, panelBoard);
     if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
       window.SmartboardUI.decorateBoard(panelBoard, {
         width: 1.88, height: 2.22, depth: 0.08,
-        accentColor: '#14b8a6', stand: true, boardCenterY: 1.56, tray: false
+        accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+        stand: true, boardCenterY: 1.56, tray: false
       });
     }
     if (window.XRCollider && typeof window.XRCollider.setTabBoxes === 'function') {
@@ -746,29 +747,29 @@
         { id: 'bangun-panel', cx: -2.78, cz: -2.25, hx: 1.02, hz: 0.16, rotDeg: 28, blockPen: true, minY: 0.40, maxY: 2.75 }
       ]);
     }
-    addPanelText(panel, { x: 0, y: 0.96, w: 2.0, color: '#38bdf8', value: 'BANGUNAN 3D (VOXEL CAD)' });
-    statsVrTextEl = addPanelText(panel, { x: 0, y: 0.81, w: 1.75, color: '#34d399', value: 'Blok: 0 | Tinggi: 0 m | Vol: 0 m3' });
+    addPanelText(panel, { x: 0, y: 0.96, w: 2.0, color: '#e4c37a', value: 'BANGUNAN 3D (VOXEL CAD)' });
+    statsVrTextEl = addPanelText(panel, { x: 0, y: 0.81, w: 1.75, color: '#86ccb0', value: 'Blok: 0 | Tinggi: 0 m | Vol: 0 m3' });
 
     // Baris Aksi: Pasang / Hapus / Undo / Kosong
     uiButtonRefs.mode.pas = makeButton(panel, {
-      x: -0.66, y: 0.62, w: 0.42, h: 0.16, color: '#0284c7', label: '+ Pasang',
+      x: -0.66, y: 0.62, w: 0.42, h: 0.16, color: '#1f6353', label: '+ Pasang',
       onClick: () => setMode('pas')
     });
     uiButtonRefs.mode.hapus = makeButton(panel, {
-      x: -0.22, y: 0.62, w: 0.40, h: 0.16, color: '#1e293b', label: 'Hapus',
+      x: -0.22, y: 0.62, w: 0.40, h: 0.16, color: '#213630', label: 'Hapus',
       onClick: () => setMode('hapus')
     });
     makeButton(panel, {
-      x: 0.22, y: 0.62, w: 0.38, h: 0.16, color: '#334155', label: 'Undo',
+      x: 0.22, y: 0.62, w: 0.38, h: 0.16, color: '#324841', label: 'Undo',
       onClick: () => undo()
     });
     makeButton(panel, {
-      x: 0.66, y: 0.62, w: 0.42, h: 0.16, color: '#991b1b', label: 'Kosong',
+      x: 0.66, y: 0.62, w: 0.42, h: 0.16, color: '#a63a33', label: 'Kosong',
       onClick: () => clear()
     });
 
     // Seksi Bentuk (2 baris x 3)
-    addPanelText(panel, { x: 0, y: 0.44, w: 1.7, color: '#94a3b8', value: 'Bentuk Blok 3D:' });
+    addPanelText(panel, { x: 0, y: 0.44, w: 1.7, color: '#b9c6c0', value: 'Bentuk Blok 3D:' });
     SHAPES.forEach((s, idx) => {
       const col = idx % 3;
       const row = Math.floor(idx / 3);
@@ -776,17 +777,17 @@
       const by = 0.28 - row * 0.20;
       uiButtonRefs.shape[s.id] = makeButton(panel, {
         x: bx, y: by, w: 0.50, h: 0.15, textW: 0.88,
-        color: s.id === activeShape ? '#0284c7' : '#1e293b', label: s.label,
+        color: s.id === activeShape ? '#1f6353' : '#213630', label: s.label,
         onClick: () => setShape(s.id)
       });
     });
 
     // Seksi Warna Material (8 swatch)
-    addPanelText(panel, { x: 0, y: -0.10, w: 1.7, color: '#94a3b8', value: 'Warna Material:' });
+    addPanelText(panel, { x: 0, y: -0.10, w: 1.7, color: '#b9c6c0', value: 'Warna Material:' });
     COLORS.forEach((c, idx) => {
       const cx = -0.75 + idx * 0.214;
       const cy = -0.27;
-      const ring = el('a-plane', { position: cx + ' ' + cy + ' 0.01', width: '0.18', height: '0.18', color: '#0f172a' }, panel);
+      const ring = el('a-plane', { position: cx + ' ' + cy + ' 0.01', width: '0.18', height: '0.18', color: '#13221e' }, panel);
       const btn = el('a-plane', { position: cx + ' ' + cy + ' 0.02', width: '0.135', height: '0.135', color: c.hex }, panel);
       btn.addEventListener('click', (e) => {
         if (!vrAktif) return;
@@ -798,20 +799,20 @@
     });
 
     // Seksi Preset Contoh Bangunan
-    addPanelText(panel, { x: 0, y: -0.49, w: 1.7, color: '#94a3b8', value: 'Template Bangunan Cepat:' });
+    addPanelText(panel, { x: 0, y: -0.49, w: 1.7, color: '#b9c6c0', value: 'Template Bangunan Cepat:' });
     [
       { id: 'rumah', label: 'Rumah', x: -0.56 },
       { id: 'pendopo', label: 'Pendopo', x: 0 },
       { id: 'menara', label: 'Menara', x: 0.56 }
     ].forEach((p) => {
       makeButton(panel, {
-        x: p.x, y: -0.66, w: 0.50, h: 0.16, color: '#1e3a8a', label: p.label,
+        x: p.x, y: -0.66, w: 0.50, h: 0.16, color: '#2a453d', label: p.label,
         onClick: () => loadPreset(p.id)
       });
     });
 
     addPanelText(panel, {
-      x: 0, y: -0.92, w: 1.65, color: '#cbd5e1',
+      x: 0, y: -0.92, w: 1.65, color: '#d6dfd9',
       value: 'Klik lantai/blok: Pasang atau Hapus.\nVR: Arahkan laser lalu tekan Trigger.\nLaptop: Shift + Klik untuk hapus cepat.'
     });
 
@@ -821,14 +822,14 @@
       position: '0.85 0.04 -3.15',
       'build-pad-tracker': ''
     }, station);
-    el('a-box', { position: '0 -0.025 0', width: '5.22', height: '0.05', depth: '5.22', color: '#0f172a' }, padRootEl);
+    el('a-box', { position: '0 -0.025 0', width: '5.22', height: '0.05', depth: '5.22', color: '#182824' }, padRootEl);
     padPlaneEl = el('a-plane', {
       id: 'vr-build-pad',
       position: '0 0.002 0',
       rotation: '-90 0 0',
       width: '5.0',
       height: '5.0',
-      material: 'color: #1e293b; roughness: 0.92'
+      material: 'color: #1f302b; roughness: 0.92'
     }, padRootEl);
 
     const gridHolder = el('a-entity', { id: 'vr-build-grid' }, padRootEl);

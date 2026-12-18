@@ -28,23 +28,23 @@
   const KEYPAD_ROWS = [
     [
       { label: '7', val: '7' }, { label: '8', val: '8' }, { label: '9', val: '9' },
-      { label: '(', val: '(' }, { label: ')', val: ')' }, { label: 'DEL', act: 'del', color: '#92400e' }
+      { label: '(', val: '(' }, { label: ')', val: ')' }, { label: 'DEL', act: 'del', color: '#8f5b34' }
     ],
     [
       { label: '4', val: '4' }, { label: '5', val: '5' }, { label: '6', val: '6' },
-      { label: '+', val: '+' }, { label: '-', val: '-' }, { label: 'AC', act: 'ac', color: '#991b1b' }
+      { label: '+', val: '+' }, { label: '-', val: '-' }, { label: 'AC', act: 'ac', color: '#a63a33' }
     ],
     [
       { label: '1', val: '1' }, { label: '2', val: '2' }, { label: '3', val: '3' },
       { label: '*', val: '*' }, { label: '/', val: '/' }, { label: '^', val: '^' }
     ],
     [
-      { label: '0', val: '0' }, { label: '.', val: '.' }, { label: 'x', val: 'x', color: '#1d4ed8' },
-      { label: 'y', val: 'y', color: '#7c3aed' }, { label: 'z', val: 'z', color: '#0369a1' }, { label: 'pi', val: 'pi' }
+      { label: '0', val: '0' }, { label: '.', val: '.' }, { label: 'x', val: 'x', color: '#1f6353' },
+      { label: 'y', val: 'y', color: '#c65d3b' }, { label: 'z', val: 'z', color: '#265c69' }, { label: 'pi', val: 'pi' }
     ],
     [
       { label: 'sin(', val: 'sin(' }, { label: 'cos(', val: 'cos(' }, { label: 'tan(', val: 'tan(' },
-      { label: 'sqrt(', val: 'sqrt(' }, { label: 'abs(', val: 'abs(' }, { label: 'CLR', act: 'clear', color: '#475569' }
+      { label: 'sqrt(', val: 'sqrt(' }, { label: 'abs(', val: 'abs(' }, { label: 'CLR', act: 'clear', color: '#324841' }
     ]
   ];
 
@@ -578,7 +578,7 @@
     }
     if (vrSideBtn && vrSideBtnText) {
       const isLhs = editSide === 'lhs';
-      vrSideBtn.setAttribute('color', isLhs ? '#7c3aed' : '#2563eb');
+      vrSideBtn.setAttribute('color', isLhs ? '#c65d3b' : '#1f6353');
       vrSideBtnText.setAttribute('value', isLhs ? 'Kiri (y =)' : 'Kanan (= rhs)');
     }
 
@@ -591,14 +591,15 @@
     if (hudToggle && inpL) {
       const locked = editSide === 'rhs';
       inpL.disabled = locked;
-      hudToggle.textContent = locked ? '🔓 Edit Sisi y' : '🔒 Kunci y =';
-      hudToggle.style.background = locked ? '#334155' : '#7c3aed';
+      hudToggle.textContent = locked ? 'Edit Sisi y' : 'Kunci y =';
+      hudToggle.style.background = locked ? '#efe9dd' : '#c65d3b';
+      hudToggle.style.color = locked ? '#2a332f' : '#faf7f0';
     }
 
     const st = document.getElementById('graph-status');
     if (st) {
       st.textContent = statusText;
-      st.style.color = isError ? '#fca5a5' : '#34d399';
+      st.style.color = isError ? '#a63a33' : '#1c5245';
     }
   }
 
@@ -692,31 +693,33 @@
     // 1. Panel Kalkulator 3D (Kiri, diseimbangkan di tengah bersama hologram lebar)
     const panel = el('a-entity', { position: '-2.92 0.06 0', rotation: '0 20 0' }, station);
     el('a-box', {
-      width: 1.68, height: 2.24, depth: 0.08, color: '#0b1324',
-      'smartboard-surface': 'accentColor: #22d3ee'
+      width: 1.68, height: 2.24, depth: 0.08, color: '#162722',
+      'smartboard-surface': 'accentColor: #c89b52'
     }, panel);
     if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
       window.SmartboardUI.decorateBoard(panel, {
         width: 1.68, height: 2.24, depth: 0.08,
-        accentColor: '#22d3ee', stand: true, boardCenterY: 1.60, tray: false
+        accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+        stand: true, boardCenterY: 1.60, tray: false
       });
     }
-    teks(panel, { x: -0.76, y: 0.99, w: 1.5, size: 0.052, color: '#38bdf8', value: 'GRAFIK 2D & 3D (KALKULATOR)' });
-    vrStatus = teks(panel, { x: -0.76, y: 0.88, w: 1.52, size: 0.035, color: '#34d399', value: statusText });
+    teks(panel, { x: -0.76, y: 0.99, w: 1.5, size: 0.050, color: '#e4c37a', value: 'GRAFIK 2D & 3D (KALKULATOR)' });
+    vrStatus = teks(panel, { x: -0.76, y: 0.88, w: 1.52, size: 0.035, color: '#86ccb0', value: statusText });
 
     // Layar formula dengan "=" permanen
-    el('a-plane', { position: '0 0.70 0.05', width: 1.54, height: 0.17, color: '#020617' }, panel);
-    vrDisplay = teks(panel, { x: -0.72, y: 0.70, w: 1.44, size: 0.042, color: '#f8fafc', value: formattedEquation() });
+    el('a-plane', { position: '0 0.70 0.048', width: 1.56, height: 0.18, color: '#c89b52' }, panel);
+    el('a-plane', { position: '0 0.70 0.051', width: 1.53, height: 0.16, color: '#111f1b' }, panel);
+    vrDisplay = teks(panel, { x: -0.72, y: 0.70, w: 1.44, size: 0.042, color: '#f6f1e7', value: formattedEquation() });
 
     // Baris kontrol sisi: [Kanan (= rhs)] [Reset y =]
-    vrSideBtn = tombol(panel, -0.27, 0.52, 0.98, 0.13, 'Kanan (= rhs)', '#2563eb', () => toggleEditSide(), 0.035);
+    vrSideBtn = tombol(panel, -0.27, 0.52, 0.98, 0.13, 'Kanan (= rhs)', '#1f6353', () => toggleEditSide(), 0.035);
     vrSideBtnText = vrSideBtn._label;
-    tombol(panel, 0.50, 0.52, 0.52, 0.13, 'Reset y =', '#475569', resetLhs, 0.035);
+    tombol(panel, 0.50, 0.52, 0.52, 0.13, 'Reset y =', '#324841', resetLhs, 0.035);
 
     // Baris preset (5 tombol cepat)
     PRESETS.forEach((p, i) => {
       const x = -0.61 + i * 0.305;
-      tombol(panel, x, 0.36, 0.285, 0.13, p.label, '#1e3a8a', () => {
+      tombol(panel, x, 0.36, 0.285, 0.13, p.label, '#2a453d', () => {
         plot(p.lhs, p.rhs);
       }, 0.032);
     });
@@ -726,15 +729,15 @@
       const y = 0.18 - r * 0.175;
       row.forEach((item, c) => {
         const x = -0.635 + c * 0.254;
-        tombol(panel, x, y, 0.235, 0.155, item.label, item.color || '#334155', () => pressKey(item), 0.035);
+        tombol(panel, x, y, 0.235, 0.155, item.label, item.color || '#213630', () => pressKey(item), 0.035);
       });
     });
 
     // Tombol besar PLOT
-    tombol(panel, 0, -0.73, 1.54, 0.17, 'PLOT', '#059669', () => plot(), 0.05);
+    tombol(panel, 0, -0.73, 1.54, 0.17, 'PLOT', '#1f6353', () => plot(), 0.05);
 
     teks(panel, {
-      x: 0, y: -0.96, w: 1.54, size: 0.030, color: '#94a3b8', anchor: 'center', align: 'center',
+      x: 0, y: -0.96, w: 1.54, size: 0.030, color: '#b9c6c0', anchor: 'center', align: 'center',
       value: 'X [-8,8] Y,Z [-4,4] | x=2D | x,y=Implisit | x,z=3D'
     });
 
@@ -743,11 +746,11 @@
     const baseW = HALF_X * 2 + 0.14;
     const baseD = HALF_Z * 2 + 0.14;
     const baseY = -(HALF_Y + 0.06);
-    el('a-box', { position: '0 ' + baseY + ' 0', width: baseW, height: 0.08, depth: baseD, color: '#0f172a' }, stage);
-    // Lis aksen cyan tipis pada tepi atas alas akuarium plotter
+    el('a-box', { position: '0 ' + baseY + ' 0', width: baseW, height: 0.08, depth: baseD, color: '#162521' }, stage);
+    // Lis aksen kuningan hangat tipis pada tepi atas alas akuarium plotter
     el('a-box', {
-      position: '0 ' + (baseY + 0.042) + ' 0', width: baseW + 0.02, height: 0.01, depth: baseD + 0.02,
-      material: 'color: #22d3ee; emissive: #06b6d4; emissiveIntensity: 0.35; shader: flat'
+      position: '0 ' + (baseY + 0.042) + ' 0', width: baseW + 0.02, height: 0.012, depth: baseD + 0.02,
+      material: 'color: #c89b52; metalness: 0.4; roughness: 0.4'
     }, stage);
     // Kaca gelap transparan menyelubungi seluruh kotak plotter (efek akuarium kaca gelap)
     el('a-box', {
@@ -755,7 +758,7 @@
       width: HALF_X * 2,
       height: HALF_Y * 2,
       depth: HALF_Z * 2,
-      material: 'color: #020617; opacity: 0.28; transparent: true; side: double; depthWrite: false'
+      material: 'color: #0e1a17; opacity: 0.28; transparent: true; side: double; depthWrite: false'
     }, stage);
     teks(stage, { x: HALF_X + 0.14, y: 0.04, z: 0, w: 0.75, size: 0.075, color: '#f87171', anchor: 'center', align: 'center', value: '+X' });
     teks(stage, { x: 0, y: HALF_Y + 0.09, z: 0, w: 0.75, size: 0.075, color: '#4ade80', anchor: 'center', align: 'center', value: '+Y' });

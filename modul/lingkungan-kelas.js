@@ -103,29 +103,34 @@
     c.width = 512;
     c.height = 640;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#182924';
     ctx.fillRect(0, 0, 512, 640);
+    ctx.strokeStyle = '#b58759';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(10, 10, 492, 620);
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 10;
-    ctx.strokeRect(18, 18, 476, 604);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(26, 26, 460, 588);
 
+    ctx.fillStyle = '#12201c';
+    ctx.fillRect(34, 34, 444, 78);
     ctx.fillStyle = accent;
-    ctx.fillRect(36, 36, 440, 74);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 32px sans-serif';
+    ctx.fillRect(34, 108, 444, 4);
+    ctx.fillStyle = '#f6f1e7';
+    ctx.font = '700 30px "Fraunces", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(title, 256, 84);
 
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = '#e7efe9';
     ctx.textAlign = 'left';
-    ctx.font = '600 26px sans-serif';
+    ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
     lines.forEach((ln, idx) => {
-      ctx.fillText(ln, 46, 175 + idx * 54);
+      ctx.fillText(ln, 46, 178 + idx * 54);
     });
 
     // Ilustrasi geometri ringkas di bawah poster
     ctx.strokeStyle = accent;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(256, 485, 80, 0, Math.PI * 2);
     ctx.stroke();
@@ -239,12 +244,14 @@
     el('a-box', { position: '0 2.3 -6.7', width: 14, height: 4.6, depth: 0.18, color: '#efe2d0' }, root);
     el('a-box', { position: '0 0.475 -6.68', width: 13.9, height: 0.95, depth: 0.20, color: '#d8be9e' }, root);
     el('a-box', { position: '0 0.97 -6.66', width: 13.9, height: 0.05, depth: 0.22, color: '#bfa07e' }, root);
-    el('a-box', { position: '0 4.28 -6.58', width: 5.4, height: 0.30, depth: 0.06, color: '#0f172a' }, root);
-    el('a-plane', { position: '0 4.44 -6.545', width: 5.44, height: 0.018, material: 'color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.45; shader: flat' }, root);
-    el('a-plane', { position: '0 4.12 -6.545', width: 5.44, height: 0.012, color: '#1e293b' }, root);
+    el('a-box', { position: '0 4.28 -6.58', width: 5.4, height: 0.30, depth: 0.06, color: '#182924' }, root);
+    el('a-box', { position: '0 4.44 -6.56', width: 5.48, height: 0.035, depth: 0.08, color: '#b58759' }, root);
+    el('a-box', { position: '0 4.12 -6.56', width: 5.48, height: 0.035, depth: 0.08, color: '#b58759' }, root);
+    el('a-box', { position: '-2.72 4.28 -6.56', width: 0.035, height: 0.35, depth: 0.08, color: '#b58759' }, root);
+    el('a-box', { position: '2.72 4.28 -6.56', width: 0.035, height: 0.35, depth: 0.08, color: '#b58759' }, root);
     el('a-text', {
       value: 'LABORATORIUM BELAJAR INTERAKTIF STEM XR',
-      position: '0 4.28 -6.54', align: 'center', anchor: 'center', width: 5.0, color: '#38bdf8'
+      position: '0 4.28 -6.54', align: 'center', anchor: 'center', width: 4.9, color: '#e4c37a'
     }, root);
     [-4.8, 4.8].forEach((x) => {
       el('a-box', { position: x + ' 2.5 -6.60', width: 0.14, height: 3.0, depth: 0.06, color: '#cfa982' }, root);
@@ -286,10 +293,10 @@
     applyCanvasTexture(clock, makeClockTexture(), { unlit: true });
 
     const poster1 = el('a-plane', { position: '-6.80 2.35 4.8', rotation: '0 90 0', width: 1.05, height: 1.3 }, root);
-    applyCanvasTexture(poster1, makePosterTexture('VEKTOR & GEOMETRI', ['|v| = akar(x^2 + y^2)', 'A . B = |A||B| cos(a)', 'y = mx + c'], '#38bdf8'), { unlit: true });
+    applyCanvasTexture(poster1, makePosterTexture('VEKTOR & GEOMETRI', ['|v| = akar(x^2 + y^2)', 'A . B = |A||B| cos(a)', 'y = mx + c'], '#ddb25c'), { unlit: true });
 
     const poster2 = el('a-plane', { position: '6.80 2.35 4.8', rotation: '0 -90 0', width: 1.05, height: 1.3 }, root);
-    applyCanvasTexture(poster2, makePosterTexture('FISIKA & KIMIA', ['F = m x a   |  V = I x R', 'Ek = 0.5 x m x v^2', 'n = m / Mr  |  pH 0-14'], '#34d399'), { unlit: true });
+    applyCanvasTexture(poster2, makePosterTexture('FISIKA & KIMIA', ['F = m x a   |  V = I x R', 'Ek = 0.5 x m x v^2', 'n = m / Mr  |  pH 0-14'], '#7cc2a3'), { unlit: true });
 
     // 7. Rak buku & tanaman hias sudut (jauh dari area kerja utama)
     buildBookshelf(root, -6.35, 0.2, 90);

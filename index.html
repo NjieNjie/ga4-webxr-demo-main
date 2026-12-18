@@ -2,189 +2,215 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Da Edukesion XR - Platform Belajar XR (3D Sketch)</title>
+  <title>Da Edukesion XR - Studio Belajar STEM WebXR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="modul/smartboard-ui.js?v=1"></script>
-  <script src="modul/collider-system.js?v=1"></script>
+  <script src="modul/smartboard-ui.js?v=2"></script>
+  <script src="modul/collider-system.js?v=2"></script>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1e2421; }
     #hud {
       position: fixed; top: 12px; left: 12px; z-index: 999;
-      background: rgba(15, 23, 42, 0.76); color: #f8fafc;
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
-      padding: 10px 12px; border-radius: 14px; max-width: 268px; width: calc(100vw - 24px);
-      font-size: 12.5px; line-height: 1.38; box-sizing: border-box;
-      transition: width 0.2s ease, padding 0.2s ease;
+      background: rgba(250, 247, 240, 0.92); color: #1e2421;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(42, 36, 30, 0.14);
+      box-shadow: 0 12px 32px rgba(24, 30, 27, 0.14);
+      padding: 11px 13px; border-radius: 16px; max-width: 268px; width: calc(100vw - 24px);
+      font-size: 12.5px; line-height: 1.4; box-sizing: border-box;
+      transition: max-width 0.2s ease, padding 0.2s ease;
     }
-    #hud.hud-collapsed { max-width: 240px; padding: 8px 11px; }
+    #hud.hud-collapsed { max-width: 244px; padding: 9px 11px; }
     #hud.hud-collapsed #hud-body { display: none; }
     #hud button {
-      margin-top: 7px; padding: 6px 10px; border: none; border-radius: 8px;
-      background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease, background 0.15s ease;
+      margin-top: 7px; padding: 7px 10px; border: 1px solid #d5cbb8; border-radius: 9px;
+      background: #efe9dd; color: #1e2421; font-family: inherit; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    #hud button:hover { filter: brightness(1.08); }
+    #hud button:hover { background: #e6dece; border-color: #bfb29b; }
     #hud button:active { transform: scale(0.97); }
-    #ai-box, #graph-box { display: none; margin-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px; }
+    .hud-brand-title {
+      font-family: "Fraunces", Georgia, serif; font-size: 15.5px; font-weight: 700;
+      color: #182924; letter-spacing: -0.01em; line-height: 1.15;
+    }
+    .hud-brand-sub {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #6c6458; margin-top: 2px;
+    }
+    .hud-cta-primary {
+      width: 100%; background: #1c5245 !important; color: #faf7f0 !important;
+      border-color: #1c5245 !important;
+    }
+    .hud-cta-primary:hover { background: #154137 !important; }
+    .hud-cta-secondary {
+      width: 100%; background: #265c69 !important; color: #faf7f0 !important;
+      border-color: #265c69 !important;
+    }
+    .hud-cta-secondary:hover { background: #1d4953 !important; }
+    .hud-cta-danger {
+      width: 100%; background: #fbeae6 !important; color: #a63a33 !important;
+      border-color: #ecc6bc !important;
+    }
+    .hud-cta-danger:hover { background: #f6dad4 !important; }
+    #ai-box, #graph-box { display: none; margin-top: 8px; border-top: 1px solid rgba(42, 36, 30, 0.12); padding-top: 8px; }
     .ai-input-row { display: flex; align-items: center; gap: 5px; }
     .ai-input-row input {
-      flex: 1; min-width: 0; padding: 6px 8px; border-radius: 7px;
-      border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px;
+      flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid #d6ccbc; background: #ffffff; color: #1e2421; font-size: 12px; font-family: inherit;
     }
     .ai-input-row button { margin-top: 0 !important; padding: 6px 9px !important; white-space: nowrap; font-size: 11.5px; }
     .graph-eq-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
     #graph-lhs {
-      width: 66px; padding: 5px; border-radius: 6px; border: 1px solid #334155;
-      background: #0f172a; color: #f8fafc; text-align: center; font-weight: bold; font-size: 12px;
+      width: 66px; padding: 5px; border-radius: 7px; border: 1px solid #d6ccbc;
+      background: #ffffff; color: #1e2421; text-align: center; font-weight: 700; font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
     }
-    #graph-lhs:disabled { background: #1e293b; color: #94a3b8; cursor: not-allowed; }
+    #graph-lhs:disabled { background: #ebe4d7; color: #6c6458; cursor: not-allowed; }
     #graph-rhs {
-      flex: 1; min-width: 0; padding: 5px 7px; border-radius: 6px;
-      border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 12px;
+      flex: 1; min-width: 0; padding: 5px 7px; border-radius: 7px;
+      border: 1px solid #d6ccbc; background: #ffffff; color: #1e2421; font-size: 12px;
+      font-family: "JetBrains Mono", monospace;
     }
-    #ai-log { margin-top: 8px; max-height: 130px; overflow-y: auto; font-size: 11.5px; color: #cbd5e1; }
-    #ai-subtitle { max-height: 86px; overflow-y: auto; line-height: 1.35; font-size: 12px; }
+    #ai-log { margin-top: 8px; max-height: 130px; overflow-y: auto; font-size: 11.5px; color: #3b4440; }
+    #ai-log hr { border: none; border-top: 1px solid #e1d8c7; margin: 6px 0; }
+    #ai-subtitle { max-height: 86px; overflow-y: auto; line-height: 1.35; font-size: 12px; color: #1c5245 !important; }
     .graph-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-    .graph-presets button { margin-top: 0 !important; padding: 3px 7px !important; font-size: 11px !important; background: #1e3a8a !important; color: #e2e8f0 !important; }
-    .hud-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 8px 0 6px; border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px; }
-    .hud-tab { margin-top: 0 !important; padding: 6px 6px !important; font-size: 11px; background: rgba(30, 41, 59, 0.9) !important; color: #cbd5e1 !important; border: 1px solid rgba(71, 85, 105, 0.65) !important; border-radius: 8px !important; }
-    .hud-tab.active { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35); }
+    .graph-presets button { margin-top: 0 !important; padding: 3px 7px !important; font-size: 11px !important; background: #e8e1d4 !important; color: #2a332f !important; border-color: #d4cab7 !important; }
+    .hud-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 8px 0 6px; border-top: 1px solid rgba(42, 36, 30, 0.12); padding-top: 8px; }
+    .hud-tab {
+      margin-top: 0 !important; padding: 6px 7px !important; font-size: 11px; justify-content: flex-start !important;
+      background: #efe9dd !important; color: #2c3531 !important; border: 1px solid #dbd2c3 !important; border-radius: 9px !important;
+    }
+    .hud-tab:hover { background: #e6dece !important; }
+    .hud-tab.active {
+      background: #1c5245 !important; color: #faf7f0 !important; border-color: #1c5245 !important;
+      box-shadow: 0 2px 8px rgba(28, 82, 69, 0.22);
+    }
     .build-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; align-items: center; }
-    .build-btn { margin-top: 0 !important; padding: 4px 7px !important; font-size: 11px !important; background: #1e293b !important; color: #e2e8f0 !important; border: 1px solid #475569 !important; }
-    .build-btn.active { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
-    .build-btn[data-mode="hapus"].active { background: #dc2626 !important; border-color: #f87171 !important; }
-    .build-color-btn { width: 18px; height: 18px; padding: 0 !important; margin-top: 0 !important; border-radius: 50% !important; border: 2px solid transparent !important; }
-    .build-color-btn.active { border-color: #ffffff !important; box-shadow: 0 0 0 2px #38bdf8; transform: scale(1.1); }
+    .build-btn { margin-top: 0 !important; padding: 4px 7px !important; font-size: 11px !important; background: #efe9dd !important; color: #2a332f !important; border: 1px solid #d4cab7 !important; }
+    .build-btn.active { background: #1c5245 !important; color: #faf7f0 !important; border-color: #1c5245 !important; }
+    .build-btn[data-mode="hapus"].active { background: #b43e35 !important; color: #faf7f0 !important; border-color: #b43e35 !important; }
+    .build-color-btn { width: 18px; height: 18px; padding: 0 !important; margin-top: 0 !important; border-radius: 50% !important; border: 2px solid rgba(30, 36, 33, 0.22) !important; }
+    .build-color-btn.active { border-color: #182924 !important; box-shadow: 0 0 0 2px #c65d3b; transform: scale(1.1); }
     .hud-panel { display: none; }
     .hud-panel.active { display: block; }
     .ink-row { display: flex; align-items: center; gap: 4px; }
     .ink-swatch {
       width: 17px; height: 17px; padding: 0 !important; margin-top: 0 !important;
-      border-radius: 50% !important; border: 2px solid transparent !important;
+      border-radius: 50% !important; border: 2px solid rgba(30, 36, 33, 0.22) !important;
     }
-    .ink-swatch.active { border-color: #ffffff !important; box-shadow: 0 0 0 2px #38bdf8; transform: scale(1.1); }
+    .ink-swatch.active { border-color: #182924 !important; box-shadow: 0 0 0 2px #c65d3b; transform: scale(1.1); }
     .ink-size {
       margin-top: 0 !important; padding: 2px 7px !important; font-size: 11px !important;
-      background: #1e293b !important; color: #cbd5e1 !important; border: 1px solid #475569 !important;
+      background: #efe9dd !important; color: #2c3531 !important; border: 1px solid #d4cab7 !important;
     }
-    .ink-size.active { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
+    .ink-size.active { background: #1c5245 !important; color: #faf7f0 !important; border-color: #1c5245 !important; }
     #hud-hint-bar {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 998;
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
       padding: 6px 14px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72); color: #cbd5e1;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.4);
+      background: rgba(250, 247, 240, 0.90); color: #3a423e;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(42, 36, 30, 0.14);
+      box-shadow: 0 8px 24px rgba(24, 30, 27, 0.14);
       font-size: 11.5px; pointer-events: none; white-space: nowrap;
     }
-    #hud-hint-bar b { color: #38bdf8; }
-    #hud-hint-bar .hint-sep { color: #475569; }
+    #hud-hint-bar .hint-key {
+      font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 700;
+      padding: 1px 6px; border-radius: 5px; background: #ece5d8; border: 1px solid #d5cbb8; color: #182924;
+    }
+    #hud-hint-bar .hint-sep { color: #b8ae9c; }
     @media (max-width: 680px) {
       #hud-hint-bar { display: none !important; }
     }
-    /* Pop-up Awal Informasi Mode Fullscreen & VR (2D Overlay) */
-    #vr-start-dialog {
-      margin: auto; max-width: 340px; width: calc(100% - 32px); padding: 0;
-      border: 1px solid #38bdf8; border-radius: 14px; background: #0f172a; color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.75); font-family: sans-serif;
-    }
-    #vr-start-dialog::backdrop {
-      background: rgba(2, 6, 23, 0.55);
-      backdrop-filter: blur(3px);
-    }
-    .vr-dialog-inner { position: relative; padding: 18px 18px 14px; text-align: center; }
-    .vr-dialog-close {
-      position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
-      border: 1px solid #475569; border-radius: 8px; background: #1e293b; color: #f8fafc;
-      font-size: 15px; font-weight: bold; cursor: pointer; line-height: 1;
-    }
-    .vr-dialog-close:hover { background: #dc2626; border-color: #f87171; }
-    #vr-start-title { margin: 0 24px 6px; font-size: 16px; color: #38bdf8; }
-    .vr-dialog-body { margin: 0 0 12px; font-size: 13px; color: #e2e8f0; }
-    .vr-dialog-icons { display: flex; justify-content: center; gap: 14px; }
-    .vr-dialog-icon-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; color: #cbd5e1; }
-    .vr-dialog-icon-item img { width: 96px; height: 56px; border-radius: 8px; display: block; }
-    .vr-dialog-foot { margin-top: 12px; font-size: 11px; color: #94a3b8; }
     /* Tombol Keluar Fullscreen / VR di posisi identik tombol Enter VR (kanan bawah) */
     #exit-xr-btn {
       display: none; position: fixed; right: 20px; bottom: 20px; z-index: 9999;
-      min-width: 58px; height: 34px; padding: 0 10px;
-      border: 1px solid rgba(248, 113, 113, 0.75); border-radius: 4px;
-      background: rgba(15, 23, 42, 0.8); color: #ffffff;
-      font-family: sans-serif; font-size: 12px; font-weight: bold; cursor: pointer;
+      min-width: 58px; height: 34px; padding: 0 11px;
+      border: 1px solid #b43e35; border-radius: 8px;
+      background: rgba(250, 247, 240, 0.94); color: #a63a33;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
       align-items: center; justify-content: center; gap: 5px;
+      box-shadow: 0 6px 18px rgba(24, 30, 27, 0.22);
     }
     #exit-xr-btn.visible { display: flex; }
-    #exit-xr-btn:hover { background: rgba(220, 38, 38, 0.92); border-color: #ffffff; }
-    /* Header HUD & Tombol Pengaturan / Collapse */
+    #exit-xr-btn:hover { background: #a63a33; color: #faf7f0; }
+    /* Header HUD & Tombol Panduan / Pengaturan / Collapse */
     .hud-header-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .hud-header-actions {
       display: flex; align-items: center; gap: 4px; flex-shrink: 0;
     }
-    #hud-settings-btn, #hud-collapse-btn {
-      margin-top: 0 !important; padding: 4px 7px !important; font-size: 11.5px !important;
-      background: rgba(30, 41, 59, 0.9) !important; color: #f8fafc !important;
-      border: 1px solid rgba(100, 116, 139, 0.6) !important; border-radius: 7px !important;
-      white-space: nowrap; flex-shrink: 0; line-height: 1.2;
+    #hud-tour-btn, #hud-settings-btn, #hud-collapse-btn {
+      margin-top: 0 !important; width: 28px; height: 28px; padding: 0 !important;
+      background: #eee7da !important; color: #2c3531 !important;
+      border: 1px solid #d5cbb8 !important; border-radius: 8px !important;
+      flex-shrink: 0;
     }
-    #hud-settings-btn:hover, #hud-collapse-btn:hover { background: #334155 !important; border-color: #38bdf8 !important; }
+    #hud-tour-btn:hover, #hud-settings-btn:hover, #hud-collapse-btn:hover {
+      background: #e3d9c7 !important; border-color: #1c5245 !important; color: #1c5245 !important;
+    }
+    .vr-dialog-close {
+      position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
+      border: 1px solid #ddd3c2; border-radius: 9px; background: #efe9dd; color: #3f4843;
+      font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .vr-dialog-close:hover { background: #e4dbca; color: #182924; }
     /* Dialog Pengaturan Sensitivitas (2D Overlay) */
     #settings-dialog {
-      margin: auto; max-width: 380px; width: calc(100% - 32px); padding: 0;
-      border: 1px solid #38bdf8; border-radius: 14px; background: #0f172a; color: #f8fafc;
-      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.8); font-family: sans-serif;
+      margin: auto; max-width: 390px; width: calc(100% - 32px); padding: 0;
+      border: 1px solid #dfd7c8; border-radius: 18px; background: #faf7f0; color: #1e2421;
+      box-shadow: 0 24px 56px rgba(18, 26, 23, 0.36); font-family: inherit;
     }
     #settings-dialog::backdrop {
-      background: rgba(2, 6, 23, 0.6);
-      backdrop-filter: blur(3px);
+      background: rgba(24, 34, 30, 0.52);
+      backdrop-filter: blur(5px);
     }
-    .settings-dialog-inner { position: relative; padding: 18px 18px 16px; }
-    #settings-title { margin: 0 28px 12px 0; font-size: 16px; color: #38bdf8; }
+    .settings-dialog-inner { position: relative; padding: 20px 20px 18px; }
+    #settings-title { margin: 0 32px 14px 0; font-family: "Fraunces", Georgia, serif; font-size: 19px; color: #182924; }
     .settings-group {
-      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 10px;
+      background: #f2ece0; border: 1px solid #dfd5c3; border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 10px;
     }
     .settings-label-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 13px; font-weight: bold; color: #e2e8f0; margin-bottom: 6px;
+      font-size: 13px; font-weight: 700; color: #182924; margin-bottom: 5px;
     }
     .settings-value-badge {
-      font-size: 12px; font-weight: bold; color: #38bdf8;
-      background: #0f172a; padding: 2px 8px; border-radius: 6px; border: 1px solid #334155;
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; color: #1c5245;
+      background: #faf7f0; padding: 2px 8px; border-radius: 6px; border: 1px solid #d5cbb8;
     }
-    .settings-sublabel { font-size: 11px; color: #94a3b8; margin-bottom: 8px; }
+    .settings-sublabel { font-size: 11.5px; color: #5b645f; margin-bottom: 8px; }
     .settings-slider {
-      width: 100%; accent-color: #38bdf8; cursor: pointer; margin: 2px 0 8px;
+      width: 100%; accent-color: #1c5245; cursor: pointer; margin: 2px 0 8px;
     }
     .settings-presets { display: flex; gap: 6px; }
     .settings-preset-btn {
-      flex: 1; padding: 5px 6px; font-size: 11px; font-weight: bold;
-      border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #cbd5e1;
+      flex: 1; padding: 5px 6px; font-size: 11px; font-weight: 700; font-family: inherit;
+      border-radius: 7px; border: 1px solid #d2c8b6; background: #faf7f0; color: #2c3531;
       cursor: pointer;
     }
     .settings-preset-btn.active {
-      background: #0284c7; color: #ffffff; border-color: #38bdf8;
+      background: #1c5245; color: #faf7f0; border-color: #1c5245;
     }
     .settings-actions {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px;
     }
     .settings-reset-btn {
-      padding: 7px 12px; border-radius: 7px; border: 1px solid #475569;
-      background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: bold; cursor: pointer;
+      padding: 8px 13px; border-radius: 9px; border: 1px solid #d2c8b6; font-family: inherit;
+      background: #efe9dd; color: #2c3531; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .settings-reset-btn:hover { background: #334155; }
+    .settings-reset-btn:hover { background: #e5dccb; }
     .settings-done-btn {
-      padding: 7px 16px; border-radius: 7px; border: none;
-      background: #38bdf8; color: #0f172a; font-size: 12px; font-weight: bold; cursor: pointer;
+      padding: 8px 18px; border-radius: 9px; border: none; font-family: inherit;
+      background: #1c5245; color: #faf7f0; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .settings-done-btn:hover { background: #7dd3fc; }
+    .settings-done-btn:hover { background: #154137; }
   </style>
-  <link rel="stylesheet" href="modul/modul-belajar.css">
+  <link rel="stylesheet" href="modul/modul-belajar.css?v=2">
 </head>
 <body>
 
@@ -192,64 +218,92 @@
   <div id="hud">
     <div class="hud-header-row">
       <div>
-        <b style="font-size:14px; letter-spacing:0.01em;">Da Edukesion XR</b>
-        <div style="font-size:10.5px; color:#38bdf8;">Platform Belajar XR (3D Sketch)</div>
+        <div class="hud-brand-title">Da Edukesion XR</div>
+        <div class="hud-brand-sub">Studio Belajar WebXR</div>
       </div>
       <div class="hud-header-actions">
-        <button id="hud-settings-btn" type="button" onclick="openSettingsDialog()" title="Atur Sensitivitas Gerak &amp; Kamera">⚙️</button>
-        <button id="hud-collapse-btn" type="button" onclick="toggleHudCollapse()" title="Perkecil / Perluas Menu (H)">▾</button>
+        <button id="hud-tour-btn" type="button" onclick="if(window.GuideTour) GuideTour.start(0)" title="Mulai Tur Panduan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </button>
+        <button id="hud-settings-btn" type="button" onclick="openSettingsDialog()" title="Atur Sensitivitas Gerak &amp; Kamera">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+        <button id="hud-collapse-btn" type="button" onclick="toggleHudCollapse()" title="Perkecil / Perluas Menu (H)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
       </div>
     </div>
 
     <div id="hud-body">
     <div class="hud-tabs">
-      <button id="hud-tab-btn-beranda" class="hud-tab active" onclick="switchMainTab('beranda')">🏠 Beranda</button>
-      <button id="hud-tab-btn-modul" class="hud-tab" onclick="switchMainTab('modul')">📚 Modul &amp; Kuis</button>
-      <button id="hud-tab-btn-grafik" class="hud-tab" onclick="switchMainTab('grafik')">📈 Grafik 2D/3D</button>
-      <button id="hud-tab-btn-bangun" class="hud-tab" onclick="switchMainTab('bangun')">🏗️ Bangunan 3D</button>
+      <button id="hud-tab-btn-beranda" class="hud-tab active" onclick="switchMainTab('beranda')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button id="hud-tab-btn-modul" class="hud-tab" onclick="switchMainTab('modul')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Modul &amp; Kuis</span>
+      </button>
+      <button id="hud-tab-btn-grafik" class="hud-tab" onclick="switchMainTab('grafik')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Grafik 2D/3D</span>
+      </button>
+      <button id="hud-tab-btn-bangun" class="hud-tab" onclick="switchMainTab('bangun')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Bangunan 3D</span>
+      </button>
     </div>
 
     <div id="hud-panel-beranda" class="hud-panel active">
-      <button onclick="bukaAI()" style="width:100%;">🤖 Panggil AI Tutor</button>
+      <button class="hud-cta-primary" onclick="bukaAI()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Panggil AI Tutor</span>
+      </button>
       <div id="ai-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-          <div id="ai-subtitle" style="color:#38bdf8; font-weight:bold;">AI: "Mau nanya apa?"</div>
-          <button id="tts-toggle" onclick="toggleTTS()" style="margin-top:0; padding:3px 8px; font-size:11px; background:#334155; color:#f8fafc;">🔊 TTS: ON</button>
+          <div id="ai-subtitle" style="font-weight:700;">AI: "Mau nanya apa?"</div>
+          <button id="tts-toggle" onclick="toggleTTS()" style="margin-top:0; padding:3px 8px; font-size:11px; background:#1c5245; color:#faf7f0; border-color:#1c5245;">TTS: ON</button>
         </div>
-        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:11px; color:#94a3b8;">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:11px; color:#5b645f;">
           <span>Suara:</span>
-          <select id="voice-select" onchange="selectedVoiceURI=this.value" style="flex:1; min-width:0; padding:2px 4px; border-radius:4px; border:none; background:#1e293b; color:#e2e8f0; font-size:11px;"></select>
+          <select id="voice-select" onchange="selectedVoiceURI=this.value" style="flex:1; min-width:0; padding:3px 5px; border-radius:6px; border:1px solid #d6ccbc; background:#ffffff; color:#1e2421; font-size:11px; font-family:inherit;"></select>
         </div>
         <div class="ai-input-row">
           <input type="text" id="pertanyaan" placeholder="Ketik pertanyaan soal..." onkeydown="if(event.key==='Enter'){event.preventDefault();kirimTanya();}">
-          <button onclick="kirimTanya()">Kirim</button>
-          <button id="ai-mic-btn" onclick="toggleVoiceAsk()" style="background:#059669; color:#fff;">🎙️ Suara</button>
+          <button onclick="kirimTanya()" style="background:#1c5245; color:#faf7f0; border-color:#1c5245;">Kirim</button>
+          <button id="ai-mic-btn" onclick="toggleVoiceAsk()" style="background:#c65d3b; color:#faf7f0; border-color:#c65d3b;">Suara</button>
         </div>
         <div id="ai-log"><b>Log Percakapan:</b><br></div>
       </div>
     </div>
 
     <div id="hud-panel-modul" class="hud-panel">
-      <button onclick="ModulBelajar.buka()" style="background:#a78bfa; color:#1e1b4b;">📖 Buka Tampilan 2D Modul</button>
-      <div style="margin-top:6px; font-size:12px; color:#94a3b8;">Papan 3D Modul &amp; Kuis aktif di depan Anda.</div>
+      <button class="hud-cta-primary" onclick="ModulBelajar.buka()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Buka Tampilan 2D Modul</span>
+      </button>
+      <div style="margin-top:6px; font-size:11.5px; color:#5b645f;">Papan 3D Modul &amp; Kuis aktif di depan Anda.</div>
     </div>
 
     <div id="hud-panel-grafik" class="hud-panel">
-      <button onclick="Grafik3D.toggleHudBox()" style="background:#22d3ee; color:#0f172a;">⌨️ Input Formula Keyboard</button>
-      <div style="margin-top:6px; font-size:12px; color:#94a3b8;">Papan Kalkulator &amp; Hologram 3D aktif di depan Anda.</div>
+      <button class="hud-cta-secondary" onclick="Grafik3D.toggleHudBox()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+        <span>Input Formula Keyboard</span>
+      </button>
+      <div style="margin-top:6px; font-size:11.5px; color:#5b645f;">Papan Kalkulator &amp; Hologram 3D aktif di depan Anda.</div>
       <div id="graph-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-          <span style="font-size:12px; color:#22d3ee; font-weight:bold;">Plot Grafik (2D / Implisit / 3D):</span>
-          <button id="graph-edit-lhs-btn" onclick="Grafik3D.toggleEditSide()" style="margin-top:0; padding:3px 8px; font-size:11px; background:#334155; color:#f8fafc;">🔓 Edit Sisi y</button>
+          <span style="font-size:11.5px; color:#182924; font-weight:700;">Plot Grafik (2D / Implisit / 3D):</span>
+          <button id="graph-edit-lhs-btn" onclick="Grafik3D.toggleEditSide()" style="margin-top:0; padding:3px 8px; font-size:11px; background:#efe9dd; color:#2a332f;">Edit Sisi y</button>
         </div>
         <div class="graph-eq-row">
           <input type="text" id="graph-lhs" value="y" disabled placeholder="y">
-          <span style="font-weight:bold; color:#38bdf8; font-size:15px;">=</span>
+          <span style="font-weight:700; color:#1c5245; font-size:15px;">=</span>
           <input type="text" id="graph-rhs" value="sin(x) * cos(z)" placeholder="x^2 atau sin(x)*cos(z)">
         </div>
-        <button onclick="Grafik3D.plot(document.getElementById('graph-lhs').value, document.getElementById('graph-rhs').value)" style="background:#10b981; color:#fff;">Plot</button>
-        <button onclick="Grafik3D.resetLhs()" style="background:#334155; color:#fff;">Reset y=</button>
-        <button onclick="Grafik3D.clearPlot()" style="background:#475569; color:#fff;">Hapus</button>
+        <button onclick="Grafik3D.plot(document.getElementById('graph-lhs').value, document.getElementById('graph-rhs').value)" style="background:#1c5245; color:#faf7f0; border-color:#1c5245;">Plot</button>
+        <button onclick="Grafik3D.resetLhs()">Reset y=</button>
+        <button onclick="Grafik3D.clearPlot()">Hapus</button>
         <div class="graph-presets">
           <button onclick="Grafik3D.plot('y', 'x^2')">x^2</button>
           <button onclick="Grafik3D.plot('y', 'sin(x)')">sin(x)</button>
@@ -257,18 +311,18 @@
           <button onclick="Grafik3D.plot('x^2 + y^2', '4')">x^2+y^2 = 4</button>
           <button onclick="Grafik3D.plot('y', 'sin(x) * cos(z)')">Wave 3D</button>
         </div>
-        <div id="graph-status" style="margin-top:6px; font-size:12px; color:#34d399;">3D Surface: y = sin(x) * cos(z)</div>
+        <div id="graph-status" style="margin-top:6px; font-size:11.5px; font-weight:600; color:#1c5245;">3D Surface: y = sin(x) * cos(z)</div>
       </div>
     </div>
 
     <!-- PANEL TAB 4: BANGUNAN 3D -->
     <div id="hud-panel-bangun" class="hud-panel">
-      <div style="font-size:12px; color:#cbd5e1; margin-bottom:4px;">Klik lantai/blok untuk pasang. <b>Shift+Klik</b> atau mode Hapus untuk hapus.</div>
+      <div style="font-size:11.5px; color:#5b645f; margin-bottom:4px;">Klik lantai/blok untuk pasang. <b>Shift+Klik</b> atau mode Hapus untuk hapus.</div>
       <div class="build-row">
         <button class="build-btn build-mode-btn active" data-mode="pas" onclick="Bangunan3D.setMode('pas')">+ Pasang</button>
         <button class="build-btn build-mode-btn" data-mode="hapus" onclick="Bangunan3D.setMode('hapus')">Hapus</button>
-        <button class="build-btn" onclick="Bangunan3D.undo()" style="background:#334155 !important;">Undo</button>
-        <button class="build-btn" onclick="Bangunan3D.clear()" style="background:#991b1b !important;">Kosongkan</button>
+        <button class="build-btn" onclick="Bangunan3D.undo()">Undo</button>
+        <button class="build-btn" onclick="Bangunan3D.clear()" style="background:#fbeae6 !important; color:#a63a33 !important; border-color:#ecc6bc !important;">Kosongkan</button>
       </div>
       <div class="build-row">
         <button class="build-btn build-shape-btn active" data-shape="kubus" onclick="Bangunan3D.setShape('kubus')">Kubus</button>
@@ -279,7 +333,7 @@
         <button class="build-btn build-shape-btn" data-shape="kubah" onclick="Bangunan3D.setShape('kubah')">Bola</button>
       </div>
       <div class="build-row" style="margin-top:6px;">
-        <span style="font-size:11px; color:#94a3b8;">Warna:</span>
+        <span style="font-size:11px; color:#5b645f;">Warna:</span>
         <button class="build-color-btn active" data-color="#e2e8f0" onclick="Bangunan3D.setColor('#e2e8f0')" style="background:#e2e8f0;" title="Putih Beton"></button>
         <button class="build-color-btn" data-color="#475569" onclick="Bangunan3D.setColor('#475569')" style="background:#475569;" title="Abu Batu"></button>
         <button class="build-color-btn" data-color="#92400e" onclick="Bangunan3D.setColor('#92400e')" style="background:#92400e;" title="Coklat Kayu"></button>
@@ -290,37 +344,40 @@
         <button class="build-color-btn" data-color="#a855f7" onclick="Bangunan3D.setColor('#a855f7')" style="background:#a855f7;" title="Ungu Aksen"></button>
       </div>
       <div class="build-row" style="margin-top:6px;">
-        <span style="font-size:11px; color:#94a3b8;">Contoh:</span>
-        <button class="build-btn" onclick="Bangunan3D.loadPreset('rumah')" style="background:#1e3a8a !important;">Rumah</button>
-        <button class="build-btn" onclick="Bangunan3D.loadPreset('pendopo')" style="background:#1e3a8a !important;">Pendopo</button>
-        <button class="build-btn" onclick="Bangunan3D.loadPreset('menara')" style="background:#1e3a8a !important;">Menara</button>
+        <span style="font-size:11px; color:#5b645f;">Contoh:</span>
+        <button class="build-btn" onclick="Bangunan3D.loadPreset('rumah')">Rumah</button>
+        <button class="build-btn" onclick="Bangunan3D.loadPreset('pendopo')">Pendopo</button>
+        <button class="build-btn" onclick="Bangunan3D.loadPreset('menara')">Menara</button>
       </div>
-      <div id="build-hud-stats" style="margin-top:6px; font-size:11.5px; color:#34d399;">Blok: 0 | Tinggi: 0 m | Vol: 0 m3</div>
+      <div id="build-hud-stats" style="margin-top:6px; font-size:11px; font-weight:700; color:#1c5245; font-family:'JetBrains Mono', monospace;">Blok: 0 | Tinggi: 0 m | Vol: 0 m3</div>
     </div>
 
-    <div id="hud-ink-section" style="margin-top:8px; border-top:1px solid rgba(148, 163, 184, 0.2); padding-top:6px;">
+    <div id="hud-ink-section" style="margin-top:8px; border-top:1px solid rgba(42, 36, 30, 0.12); padding-top:7px;">
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:6px;">
-        <span style="font-size:11px; color:#cbd5e1; font-weight:bold;">Tinta:</span>
+        <span style="font-size:11px; color:#3f4843; font-weight:700;">Tinta:</span>
         <div id="hud-ink-colors" class="ink-row"></div>
         <div id="hud-ink-sizes" class="ink-row"></div>
       </div>
-      <button onclick="hapusCoretan()" style="background:#f87171; width:100%;">🧹 Hapus Coretan</button>
-      <div style="margin-top:4px; font-size:10.5px; color:#94a3b8;">Mode gambar aktif di Beranda, Modul &amp; Grafik (nonaktif di Bangunan 3D).</div>
+      <button class="hud-cta-danger" onclick="hapusCoretan()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L12 20"/></svg>
+        <span>Hapus Coretan</span>
+      </button>
+      <div style="margin-top:5px; font-size:10.5px; color:#6c6458;">Mode gambar aktif di Beranda, Modul &amp; Grafik.</div>
     </div>
     </div>
   </div>
 
   <!-- Bilah Pintasan Bawah Minimalis (Mode Desktop) -->
   <div id="hud-hint-bar">
-    <span><b>WASD</b> Gerak</span><span class="hint-sep">·</span>
-    <span><b>Spasi</b> Gambar</span><span class="hint-sep">·</span>
-    <span><b>Klik</b> Papan 3D</span><span class="hint-sep">·</span>
-    <span><b>H</b> Sembunyikan Menu</span>
+    <span><span class="hint-key">WASD</span> Gerak</span><span class="hint-sep">·</span>
+    <span><span class="hint-key">Spasi</span> Gambar</span><span class="hint-sep">·</span>
+    <span><span class="hint-key">Klik</span> Papan 3D</span><span class="hint-sep">·</span>
+    <span><span class="hint-key">H</span> Sembunyikan Menu</span>
   </div>
 
   <!-- Tombol Keluar Fullscreen / VR (tampil di pojok kanan bawah saat aktif) -->
   <button id="exit-xr-btn" type="button" title="Keluar dari Mode Fullscreen / VR" onclick="exitFullscreenOrVR()">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="4 14 10 14 10 20"></polyline>
       <polyline points="20 10 14 10 14 4"></polyline>
       <line x1="14" y1="10" x2="21" y2="3"></line>
@@ -329,31 +386,13 @@
     <span>Keluar</span>
   </button>
 
-  <!-- Pop-up Awal: Panduan Tombol Fullscreen / VR di Pojok Kanan Bawah -->
-  <dialog id="vr-start-dialog" closedby="any" aria-labelledby="vr-start-title">
-    <div class="vr-dialog-inner">
-      <button type="button" id="vr-start-close" class="vr-dialog-close" aria-label="Tutup pemberitahuan" onclick="dismissStartupPopup()">✕</button>
-      <h2 id="vr-start-title">Fullscreen / Mode VR</h2>
-      <p class="vr-dialog-body">Klik ikon di pojok kanan bawah:</p>
-      <div class="vr-dialog-icons">
-        <div class="vr-dialog-icon-item">
-          <img src="img/btn-fullscreen.png" alt="Ikon Fullscreen PC">
-          <span>PC / Laptop</span>
-        </div>
-        <div class="vr-dialog-icon-item">
-          <img src="img/btn-vr.png" alt="Ikon Mode VR Headset">
-          <span>VR Headset</span>
-        </div>
-      </div>
-      <div id="vr-start-countdown" class="vr-dialog-foot">Tutup otomatis dalam 25 dtk</div>
-    </div>
-  </dialog>
-
   <!-- Dialog Pengaturan Sensitivitas Gerak & Kamera (2D Overlay) -->
   <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
     <div class="settings-dialog-inner">
-      <button type="button" class="vr-dialog-close" aria-label="Tutup pengaturan" onclick="closeSettingsDialog()">✕</button>
-      <h2 id="settings-title">⚙️ Pengaturan Sensitivitas</h2>
+      <button type="button" class="vr-dialog-close" aria-label="Tutup pengaturan" onclick="closeSettingsDialog()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2 id="settings-title">Pengaturan Sensitivitas</h2>
 
       <div class="settings-group">
         <div class="settings-label-row">
@@ -411,183 +450,134 @@
 
     <!-- Navigasi Tab 3D (Beranda | Modul & Kuis | Grafik 2D/3D | Bangunan 3D | Pengaturan) -->
     <a-entity id="vr-nav-bar" position="0 3.24 -2.45">
-      <a-plane position="0 0 -0.02" width="4.92" height="0.34" color="#09111f"></a-plane>
-      <a-plane position="0 0.168 -0.015" width="4.92" height="0.012" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.4; shader: flat"></a-plane>
-      <a-plane position="0 -0.168 -0.015" width="4.92" height="0.01" color="#334155"></a-plane>
-      <a-plane id="vr-nav-beranda" class="clickable" position="-1.96 0 0" width="0.88" height="0.24" color="#0284c7"
+      <a-plane position="0 0 -0.02" width="4.92" height="0.34" color="#182924"></a-plane>
+      <a-box position="0 0.175 -0.012" width="4.98" height="0.032" depth="0.03" color="#b58759"></a-box>
+      <a-box position="0 -0.175 -0.012" width="4.98" height="0.032" depth="0.03" color="#b58759"></a-box>
+      <a-plane id="vr-nav-beranda" class="clickable" position="-1.96 0 0" width="0.88" height="0.24" color="#1f6353"
                onclick="switchMainTab('beranda')">
-        <a-text value="Beranda" align="center" position="0 0 0.02" width="1.42" color="#ffffff"></a-text>
+        <a-text value="Beranda" align="center" position="0 0 0.02" width="1.42" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane id="vr-nav-modul" class="clickable" position="-1.00 0 0" width="0.94" height="0.24" color="#1e293b"
+      <a-plane id="vr-nav-modul" class="clickable" position="-1.00 0 0" width="0.94" height="0.24" color="#223630"
                onclick="switchMainTab('modul')">
-        <a-text value="Modul &amp; Kuis" align="center" position="0 0 0.02" width="1.42" color="#ffffff"></a-text>
+        <a-text value="Modul &amp; Kuis" align="center" position="0 0 0.02" width="1.42" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane id="vr-nav-grafik" class="clickable" position="0.00 0 0" width="0.94" height="0.24" color="#1e293b"
+      <a-plane id="vr-nav-grafik" class="clickable" position="0.00 0 0" width="0.94" height="0.24" color="#223630"
                onclick="switchMainTab('grafik')">
-        <a-text value="Grafik 2D/3D" align="center" position="0 0 0.02" width="1.42" color="#ffffff"></a-text>
+        <a-text value="Grafik 2D/3D" align="center" position="0 0 0.02" width="1.42" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane id="vr-nav-bangun" class="clickable" position="1.00 0 0" width="0.94" height="0.24" color="#1e293b"
+      <a-plane id="vr-nav-bangun" class="clickable" position="1.00 0 0" width="0.94" height="0.24" color="#223630"
                onclick="switchMainTab('bangun')">
-        <a-text value="Bangunan 3D" align="center" position="0 0 0.02" width="1.42" color="#ffffff"></a-text>
+        <a-text value="Bangunan 3D" align="center" position="0 0 0.02" width="1.42" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane id="vr-nav-settings" class="clickable" position="1.94 0 0" width="0.84" height="0.24" color="#334155"
+      <a-plane id="vr-nav-settings" class="clickable" position="1.94 0 0" width="0.84" height="0.24" color="#2c423b"
                onclick="toggleVRSettingsPanel()">
-        <a-text value="Pengaturan" align="center" position="0 0 0.02" width="1.38" color="#ffffff"></a-text>
+        <a-text value="Pengaturan" align="center" position="0 0 0.02" width="1.38" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane id="vr-exit-vr-btn" position="2.86 0 0" width="0.78" height="0.24" color="#dc2626" visible="false"
+      <a-plane id="vr-exit-vr-btn" position="2.86 0 0" width="0.78" height="0.24" color="#a63a33" visible="false"
                onclick="exitFullscreenOrVR()">
-        <a-text value="Keluar VR" align="center" position="0 0 0.02" width="1.38" color="#ffffff"></a-text>
+        <a-text value="Keluar VR" align="center" position="0 0 0.02" width="1.38" color="#f6f1e7"></a-text>
       </a-plane>
     </a-entity>
 
     <!-- Panel Pengaturan Sensitivitas 3D (Dapat dibuka dari Tab mana saja di VR/Desktop) -->
     <a-entity id="vr-settings-panel" position="0 1.68 -1.45" visible="false">
-      <a-box width="1.66" height="1.06" depth="0.05" color="#0f172a"></a-box>
-      <a-plane position="0 0.50 0.03" width="1.62" height="0.012" color="#38bdf8"></a-plane>
-      <a-text value="Pengaturan Sensitivitas" position="-0.73 0.40 0.035" width="1.7" color="#38bdf8" anchor="left"></a-text>
-      <a-plane id="vr-settings-close-btn" class="vr-settings-btn" position="0.71 0.40 0.035" width="0.12" height="0.12" color="#dc2626"
+      <a-box width="1.66" height="1.06" depth="0.05" color="#182924"></a-box>
+      <a-plane position="0 0.50 0.03" width="1.62" height="0.014" color="#c89b52"></a-plane>
+      <a-text value="Pengaturan Sensitivitas" position="-0.73 0.40 0.035" width="1.7" color="#e4c37a" anchor="left"></a-text>
+      <a-plane id="vr-settings-close-btn" class="vr-settings-btn" position="0.71 0.40 0.035" width="0.12" height="0.12" color="#a63a33"
                onclick="toggleVRSettingsPanel(false)">
-        <a-text value="X" align="center" anchor="center" position="0 0 0.01" width="1.25" color="#ffffff"></a-text>
+        <a-text value="X" align="center" anchor="center" position="0 0 0.01" width="1.25" color="#f6f1e7"></a-text>
       </a-plane>
 
       <!-- Kecepatan Gerak (WASD & Analog VR) -->
-      <a-text value="Kecepatan Gerak (WASD &amp; Analog VR)" position="-0.73 0.23 0.035" width="1.35" color="#e2e8f0" anchor="left"></a-text>
-      <a-plane class="vr-settings-btn" position="-0.58 0.09 0.035" width="0.22" height="0.13" color="#1e293b"
+      <a-text value="Kecepatan Gerak (WASD &amp; Analog VR)" position="-0.73 0.23 0.035" width="1.35" color="#f6f1e7" anchor="left"></a-text>
+      <a-plane class="vr-settings-btn" position="-0.58 0.09 0.035" width="0.22" height="0.13" color="#213630"
                onclick="adjustMoveSensitivity(-0.15)">
-        <a-text value="-" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#ffffff"></a-text>
+        <a-text value="-" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-text id="vr-move-sens-val" value="100% (1.00x)" position="-0.15 0.09 0.035" width="1.5" align="center" anchor="center" color="#38bdf8"></a-text>
-      <a-plane class="vr-settings-btn" position="0.28 0.09 0.035" width="0.22" height="0.13" color="#1e293b"
+      <a-text id="vr-move-sens-val" value="100% (1.00x)" position="-0.15 0.09 0.035" width="1.5" align="center" anchor="center" color="#e4c37a"></a-text>
+      <a-plane class="vr-settings-btn" position="0.28 0.09 0.035" width="0.22" height="0.13" color="#213630"
                onclick="adjustMoveSensitivity(0.15)">
-        <a-text value="+" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#ffffff"></a-text>
+        <a-text value="+" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane class="vr-settings-btn" position="0.59 0.09 0.035" width="0.28" height="0.13" color="#0284c7"
+      <a-plane class="vr-settings-btn" position="0.59 0.09 0.035" width="0.28" height="0.13" color="#1f6353"
                onclick="setMoveSensitivity(0.5)">
-        <a-text value="0.5x" align="center" anchor="center" position="0 0 0.01" width="1.2" color="#ffffff"></a-text>
+        <a-text value="0.5x" align="center" anchor="center" position="0 0 0.01" width="1.2" color="#f6f1e7"></a-text>
       </a-plane>
 
       <!-- Sensitivitas Kamera (Mouse / Sentuh) -->
-      <a-text value="Sensitivitas Kamera (Mouse)" position="-0.73 -0.09 0.035" width="1.35" color="#e2e8f0" anchor="left"></a-text>
-      <a-plane class="vr-settings-btn" position="-0.58 -0.23 0.035" width="0.22" height="0.13" color="#1e293b"
+      <a-text value="Sensitivitas Kamera (Mouse)" position="-0.73 -0.09 0.035" width="1.35" color="#f6f1e7" anchor="left"></a-text>
+      <a-plane class="vr-settings-btn" position="-0.58 -0.23 0.035" width="0.22" height="0.13" color="#213630"
                onclick="adjustLookSensitivity(-0.15)">
-        <a-text value="-" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#ffffff"></a-text>
+        <a-text value="-" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-text id="vr-look-sens-val" value="100% (1.00x)" position="-0.15 -0.23 0.035" width="1.5" align="center" anchor="center" color="#38bdf8"></a-text>
-      <a-plane class="vr-settings-btn" position="0.28 -0.23 0.035" width="0.22" height="0.13" color="#1e293b"
+      <a-text id="vr-look-sens-val" value="100% (1.00x)" position="-0.15 -0.23 0.035" width="1.5" align="center" anchor="center" color="#e4c37a"></a-text>
+      <a-plane class="vr-settings-btn" position="0.28 -0.23 0.035" width="0.22" height="0.13" color="#213630"
                onclick="adjustLookSensitivity(0.15)">
-        <a-text value="+" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#ffffff"></a-text>
+        <a-text value="+" align="center" anchor="center" position="0 0 0.01" width="1.8" color="#f6f1e7"></a-text>
       </a-plane>
-      <a-plane class="vr-settings-btn" position="0.59 -0.23 0.035" width="0.28" height="0.13" color="#0284c7"
+      <a-plane class="vr-settings-btn" position="0.59 -0.23 0.035" width="0.28" height="0.13" color="#1f6353"
                onclick="setLookSensitivity(0.5)">
-        <a-text value="0.5x" align="center" anchor="center" position="0 0 0.01" width="1.2" color="#ffffff"></a-text>
+        <a-text value="0.5x" align="center" anchor="center" position="0 0 0.01" width="1.2" color="#f6f1e7"></a-text>
       </a-plane>
 
       <!-- Reset Default -->
-      <a-plane class="vr-settings-btn" position="0 -0.41 0.035" width="0.62" height="0.12" color="#334155"
+      <a-plane class="vr-settings-btn" position="0 -0.41 0.035" width="0.62" height="0.12" color="#324841"
                onclick="resetSensitivitySettings()">
-        <a-text value="Reset Default (1.0x)" align="center" anchor="center" position="0 0 0.01" width="1.25" color="#f8fafc"></a-text>
+        <a-text value="Reset Default (1.0x)" align="center" anchor="center" position="0 0 0.01" width="1.25" color="#f6f1e7"></a-text>
       </a-plane>
     </a-entity>
 
-    <!-- TAB 1: BERANDA (Welcome Scratchpad, AI Tutor, & Props) -->
+    <!-- Panel Tur Panduan 3D (Tampil di mode VR saat Tur dibuka) -->
+    <a-entity id="vr-tour-panel" position="0 1.62 -1.65" visible="false">
+      <a-box width="1.78" height="1.14" depth="0.06" color="#182924"></a-box>
+      <a-box position="0 0.59 0.01" width="1.86" height="0.045" depth="0.08" color="#b58759"></a-box>
+      <a-box position="0 -0.59 0.01" width="1.86" height="0.045" depth="0.08" color="#b58759"></a-box>
+      <a-plane position="0 0.44 0.034" width="1.66" height="0.01" color="#c89b52"></a-plane>
+      <a-text id="vr-tour-counter" value="LANGKAH 1 / 6" position="-0.78 0.49 0.04" width="1.3" color="#ddb25c" anchor="left"></a-text>
+      <a-text id="vr-tour-title" value="Tur Panduan" position="-0.78 0.34 0.04" width="1.75" color="#f6f1e7" anchor="left"></a-text>
+      <a-text id="vr-tour-body" value="" position="-0.78 0.22 0.04" width="1.56" wrap-count="44" baseline="top" color="#d6dfd9" anchor="left"></a-text>
+      <a-text id="vr-tour-tip" value="" position="-0.78 -0.22 0.04" width="1.56" wrap-count="46" baseline="top" color="#e4c37a" anchor="left"></a-text>
+      <a-plane class="vr-tour-btn" position="-0.54 -0.43 0.04" width="0.46" height="0.14" color="#324841"
+               onclick="if(window.GuideTour) GuideTour.prev()">
+        <a-text value="Sebelumnya" align="center" anchor="center" position="0 0 0.01" width="1.15" color="#f6f1e7"></a-text>
+      </a-plane>
+      <a-plane class="vr-tour-btn" position="0.02 -0.43 0.04" width="0.46" height="0.14" color="#1f6353"
+               onclick="if(window.GuideTour) GuideTour.next()">
+        <a-text id="vr-tour-next-label" value="Lanjut >" align="center" anchor="center" position="0 0 0.01" width="1.15" color="#f6f1e7"></a-text>
+      </a-plane>
+      <a-plane class="vr-tour-btn" position="0.58 -0.43 0.04" width="0.42" height="0.14" color="#a63a33"
+               onclick="if(window.GuideTour) GuideTour.finish(true)">
+        <a-text value="Tutup" align="center" anchor="center" position="0 0 0.01" width="1.15" color="#f6f1e7"></a-text>
+      </a-plane>
+    </a-entity>
+
+    <!-- TAB 1: BERANDA (Welcome Chalkboard, AI Tutor, & Museum Props) -->
     <a-entity id="tab-scene-beranda" visible="true">
-      <!-- Pop-up Mengambang 3D Awal (Untuk Headset VR & Scene) -->
-      <a-entity id="vr-welcome-popup" position="0 1.68 -1.45" visible="true">
-        <a-box id="vr-popup-card" class="clickable" width="1.38" height="0.72" depth="0.05" color="#0f172a"></a-box>
-        <a-plane position="0 0.33 0.03" width="1.34" height="0.012" color="#38bdf8"></a-plane>
-        <a-text value="Fullscreen / Mode VR" position="-0.60 0.24 0.035" width="1.45" color="#38bdf8" anchor="left"></a-text>
-        <a-plane id="vr-popup-close-btn" class="clickable" position="0.58 0.24 0.035" width="0.11" height="0.11" color="#dc2626"
-                 onclick="dismissStartupPopup()">
-          <a-text value="X" align="center" anchor="center" position="0 0 0.01" width="1.2" color="#ffffff"></a-text>
+      <!-- Papan Utama Beranda & Panduan Kendali (Editorial Chalkboard Canvas 1600x1050) -->
+      <a-box id="beranda-board" position="0 1.82 -3.2" width="3.6" height="2.36" depth="0.08" color="#162722" smartboard-surface="accentColor: #c89b52">
+        <a-plane position="0 0 0.043" width="3.52" height="2.28" beranda-board-canvas></a-plane>
+        <a-plane id="vr-beranda-tour-btn" class="clickable" position="1.18 -0.94 0.052" width="0.96" height="0.19" color="#c65d3b"
+                 onclick="if(window.GuideTour) GuideTour.start(0)">
+          <a-text value="Mulai Tur Panduan" align="center" anchor="center" position="0 0 0.015" width="1.55" color="#faf7f0"></a-text>
         </a-plane>
-        <a-text value="Klik ikon di pojok kanan bawah:" position="0 0.11 0.035" align="center" anchor="center" width="1.35" color="#f8fafc"></a-text>
-        <a-image src="#img-btn-fullscreen" position="-0.25 -0.06 0.035" width="0.34" height="0.20"></a-image>
-        <a-text value="PC / Laptop" position="-0.25 -0.19 0.035" align="center" anchor="center" width="0.95" color="#cbd5e1"></a-text>
-        <a-image src="#img-btn-vr" position="0.25 -0.06 0.035" width="0.34" height="0.20"></a-image>
-        <a-text value="VR Headset" position="0.25 -0.19 0.035" align="center" anchor="center" width="0.95" color="#cbd5e1"></a-text>
-        <a-text id="vr-popup-countdown" value="Tutup otomatis dalam 25 dtk"
-                position="0 -0.28 0.035" align="center" anchor="center" width="1.25" color="#94a3b8"></a-text>
-      </a-entity>
-
-      <!-- Papan Utama Beranda & Panduan Kendali -->
-      <a-box id="beranda-board" position="0 1.82 -3.2" width="3.6" height="2.36" depth="0.08" color="#0b1324" smartboard-surface="accentColor: #38bdf8">
-        <!-- Header Panel Terangkat + Judul Utama Tebal & Besar + Subjudul -->
-        <a-plane position="0 0.92 0.044" width="3.44" height="0.44" color="#111c33"></a-plane>
-        <a-plane position="0 0.98 0.048" width="3.34" height="0.20"
-                 bold-title-banner="text: Da Edukesion XR; color: #f8fafc; bg: #111c33; fontSize: 74; height: 120"></a-plane>
-        <a-text value="Platform Belajar XR  |  Laboratorium 3D Sketch" position="0 0.81 0.052" align="center" anchor="center" width="2.2" color="#38bdf8"></a-text>
-        <a-plane position="0 0.70 0.048" width="3.44" height="0.012" material="color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.45; shader: flat"></a-plane>
-
-        <!-- Deskripsi Formal -->
-        <a-text value="Gambarkan vektor, kurva, atau sketsa geometri tiga dimensi menggunakan stylus virtual di depan papan.\nIkuti panduan kendali di bawah ini untuk navigasi dan menggambar:"
-                position="0 0.50 0.05" align="center" anchor="center" width="3.26" wrap-count="76" color="#e2e8f0"></a-text>
-
-        <!-- Kartu 1: Laptop Movement (WASD) -->
-        <a-entity position="-1.245 -0.22 0.046">
-          <a-plane position="0 0 -0.002" width="0.80" height="1.06" color="#1e293b"></a-plane>
-          <a-plane width="0.77" height="1.03" color="#0d182b"></a-plane>
-          <a-plane position="0 0.45 0.005" width="0.77" height="0.13" color="#0369a1"></a-plane>
-          <a-text value="LAPTOP: NAVIGASI" position="0 0.45 0.015" align="center" anchor="center" width="1.1" color="#f8fafc"></a-text>
-          <a-image src="#img-ctrl-wasd" position="0 0.11 0.01" width="0.70" height="0.46"></a-image>
-          <a-text value="Berjalan (WASD)" position="0 -0.20 0.01" align="center" anchor="center" width="1.15" color="#38bdf8"></a-text>
-          <a-text value="Tekan tombol W, A, S, atau D untuk berpindah posisi." position="0 -0.35 0.01" align="center" anchor="center" width="0.69" wrap-count="22" color="#cbd5e1"></a-text>
-        </a-entity>
-
-        <!-- Kartu 2: Laptop Draw (SPACE) -->
-        <a-entity position="-0.415 -0.22 0.046">
-          <a-plane position="0 0 -0.002" width="0.80" height="1.06" color="#1e293b"></a-plane>
-          <a-plane width="0.77" height="1.03" color="#0d182b"></a-plane>
-          <a-plane position="0 0.45 0.005" width="0.77" height="0.13" color="#0891b2"></a-plane>
-          <a-text value="LAPTOP: GAMBAR" position="0 0.45 0.015" align="center" anchor="center" width="1.1" color="#f8fafc"></a-text>
-          <a-image src="#img-ctrl-space" position="0 0.11 0.01" width="0.70" height="0.46"></a-image>
-          <a-text value="Coret Sketsa (Spasi)" position="0 -0.20 0.01" align="center" anchor="center" width="1.15" color="#22d3ee"></a-text>
-          <a-text value="Tahan tombol Spasi sambil menggerakan kursor mouse." position="0 -0.35 0.01" align="center" anchor="center" width="0.69" wrap-count="22" color="#cbd5e1"></a-text>
-        </a-entity>
-
-        <!-- Kartu 3: VR Draw (Trigger / Grip) -->
-        <a-entity position="0.415 -0.22 0.046">
-          <a-plane position="0 0 -0.002" width="0.80" height="1.06" color="#1e293b"></a-plane>
-          <a-plane width="0.77" height="1.03" color="#0d182b"></a-plane>
-          <a-plane position="0 0.45 0.005" width="0.77" height="0.13" color="#047857"></a-plane>
-          <a-text value="VR HEADSET: GAMBAR" position="0 0.45 0.015" align="center" anchor="center" width="1.1" color="#f8fafc"></a-text>
-          <a-image src="#img-ctrl-vr-trigger" position="0 0.11 0.01" width="0.70" height="0.46"></a-image>
-          <a-text value="Tulis Stylus (Trigger)" position="0 -0.20 0.01" align="center" anchor="center" width="1.15" color="#34d399"></a-text>
-          <a-text value="Tahan Trigger atau Grip controller kanan di ruang kosong." position="0 -0.35 0.01" align="center" anchor="center" width="0.69" wrap-count="22" color="#cbd5e1"></a-text>
-        </a-entity>
-
-        <!-- Kartu 4: VR Movement (Joystick) -->
-        <a-entity position="1.245 -0.22 0.046">
-          <a-plane position="0 0 -0.002" width="0.80" height="1.06" color="#1e293b"></a-plane>
-          <a-plane width="0.77" height="1.03" color="#0d182b"></a-plane>
-          <a-plane position="0 0.45 0.005" width="0.77" height="0.13" color="#6d28d9"></a-plane>
-          <a-text value="VR HEADSET: NAVIGASI" position="0 0.45 0.015" align="center" anchor="center" width="1.1" color="#f8fafc"></a-text>
-          <a-image src="#img-ctrl-vr-joystick" position="0 0.11 0.01" width="0.70" height="0.46"></a-image>
-          <a-text value="Berjalan (Joystick)" position="0 -0.20 0.01" align="center" anchor="center" width="1.15" color="#c4b5fd"></a-text>
-          <a-text value="Arahkan thumbstick / joystick untuk berpindah posisi." position="0 -0.35 0.01" align="center" anchor="center" width="0.69" wrap-count="22" color="#cbd5e1"></a-text>
-        </a-entity>
-
-        <!-- Catatan Formal Penghapusan Coretan -->
-        <a-plane position="0 -0.98 0.044" width="3.40" height="0.22" color="#111c33"></a-plane>
-        <a-text value="Penghapusan Coretan: Tekan tombol A / B pada controller VR kanan atau klik Hapus Coretan di HUD. Berpindah tab otomatis membersihkan kanvas."
-                position="0 -0.98 0.052" align="center" anchor="center" width="3.24" wrap-count="82" color="#94a3b8"></a-text>
       </a-box>
 
       <!-- Papan Log Chat AI (Kanan, melengkung U menghadap pengguna) -->
-      <a-box id="beranda-ai-board" position="2.88 1.82 -1.95" rotation="0 -42 0" width="1.95" height="2.20" depth="0.08" color="#0b1324" smartboard-surface="accentColor: #34d399">
-        <a-plane position="0 0.89 0.044" width="1.82" height="0.28" color="#111c33"></a-plane>
-        <a-text value="AI TUTOR - ASISTEN STEM" position="0 0.96 0.052" align="center" anchor="center" width="1.62" color="#a7f3d0"></a-text>
-        <a-text id="vr-subtitle" value="AI Tutor siap membantu." position="0 0.82 0.052" align="center" anchor="center" width="1.62" color="#34d399"></a-text>
-        <a-plane position="0 0.745 0.048" width="1.82" height="0.01" material="color: #34d399; emissive: #34d399; emissiveIntensity: 0.45; shader: flat"></a-plane>
-        <a-plane position="0 0.05 0.044" width="1.80" height="1.30" color="#070d19"></a-plane>
+      <a-box id="beranda-ai-board" position="2.88 1.82 -1.95" rotation="0 -42 0" width="1.95" height="2.20" depth="0.08" color="#162722" smartboard-surface="accentColor: #c89b52">
+        <a-plane position="0 0.90 0.045" width="1.82" height="0.30"
+                 panel-header-canvas="title: AI Tutor; subtitle: Asisten STEM Interaktif; bg: #142420; color: #f6f1e7; subColor: #86ccb0; accent: #c89b52; fontSize: 56"></a-plane>
+        <a-text id="vr-subtitle" value="AI Tutor siap membantu." position="0 0.67 0.052" align="center" anchor="center" width="1.62" color="#e4c37a"></a-text>
+        <a-plane position="0 0.00 0.044" width="1.80" height="1.18" color="#111f1b"></a-plane>
         <a-text id="board-log" value="LOG PERCAKAPAN AI:\n-------------------\nBelum ada pertanyaan."
-                position="-0.83 0.64 0.055" baseline="top" width="1.64" wrap-count="42" color="#38bdf8"></a-text>
-        <a-plane id="vr-ai-speak-btn" class="clickable" position="-0.44 -0.84 0.05" width="0.86" height="0.25" color="#0284c7"
+                position="-0.83 0.54 0.055" baseline="top" width="1.64" wrap-count="42" color="#e8e2d5"></a-text>
+        <a-plane id="vr-ai-speak-btn" class="clickable" position="-0.44 -0.84 0.05" width="0.86" height="0.25" color="#1f6353"
                  onclick="bukaAI()">
-          <a-text value="Panggil / Dengar AI" align="center" position="0 0 0.02" width="1.42" color="#ffffff"></a-text>
+          <a-text value="Panggil / Dengar AI" align="center" position="0 0 0.02" width="1.42" color="#f6f1e7"></a-text>
         </a-plane>
-        <a-plane id="vr-ai-mic-btn" class="clickable" position="0.46 -0.84 0.05" width="0.80" height="0.25" color="#059669"
+        <a-plane id="vr-ai-mic-btn" class="clickable" position="0.46 -0.84 0.05" width="0.80" height="0.25" color="#c65d3b"
                  onclick="toggleVoiceAsk()">
-          <a-text id="vr-ai-mic-label" value="Tanya Suara (Mic)" align="center" position="0 0 0.02" width="1.38" color="#ffffff"></a-text>
+          <a-text id="vr-ai-mic-label" value="Tanya Suara (Mic)" align="center" position="0 0 0.02" width="1.38" color="#f6f1e7"></a-text>
         </a-plane>
       </a-box>
 
@@ -598,41 +588,43 @@
 
         <!-- Pedestal 1: Scanned Marker (Real) -->
         <a-entity position="-0.54 0 0">
-          <a-box position="0 0.05 0" width="0.82" height="0.10" depth="0.66" color="#1e293b"></a-box>
-          <a-box position="0 0.115 0" width="0.72" height="0.03" depth="0.56" color="#334155"></a-box>
-          <a-box position="0 0.56 0" width="0.50" height="0.86" depth="0.42" color="#0f172a"></a-box>
-          <a-plane position="0 0.78 0.215" width="0.44" height="0.20" color="#020617">
-            <a-text value="SCANNED MARKER\nSpidol Fisik (Real)" position="0 0 0.01" align="center" anchor="center" width="0.85" color="#a7f3d0"></a-text>
+          <a-box position="0 0.05 0" width="0.82" height="0.10" depth="0.66" color="#293632"></a-box>
+          <a-box position="0 0.115 0" width="0.72" height="0.03" depth="0.56" color="#364641"></a-box>
+          <a-box position="0 0.56 0" width="0.50" height="0.86" depth="0.42" color="#1e2a26"></a-box>
+          <a-box position="0 0.48 0" width="0.52" height="0.05" depth="0.44" color="#b58759"></a-box>
+          <a-plane position="0 0.78 0.215" width="0.44" height="0.20" color="#13221e">
+            <a-text value="SCANNED MARKER\nSpidol Fisik (Real)" position="0 0 0.01" align="center" anchor="center" width="0.85" color="#e4c37a"></a-text>
           </a-plane>
-          <a-box position="0 1.03 0" width="0.84" height="0.08" depth="0.66" color="#1e293b"></a-box>
-          <a-box position="0 1.072 0" width="0.85" height="0.012" depth="0.67" color="#10b981"></a-box>
-          <a-box position="0 1.09 0" width="0.74" height="0.03" depth="0.52" color="#020617"></a-box>
-          <a-box position="-0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475569"></a-box>
-          <a-box position="0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475569"></a-box>
+          <a-box position="0 1.03 0" width="0.84" height="0.08" depth="0.66" color="#293632"></a-box>
+          <a-box position="0 1.072 0" width="0.85" height="0.014" depth="0.67" color="#c89b52"></a-box>
+          <a-box position="0 1.09 0" width="0.74" height="0.03" depth="0.52" color="#13221e"></a-box>
+          <a-box position="-0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475550"></a-box>
+          <a-box position="0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475550"></a-box>
           <a-entity id="scanned-marker" position="0 1.14 0">
             <a-gltf-model src="scan_fitted.glb" position="-0.025 -0.025 0.025" rotation="8 0 0" scale="0.7 0.7 0.7"></a-gltf-model>
-            <a-text value="Scanned Marker (Real)" position="0 0.24 0" align="center" width="1.45" color="#a7f3d0"></a-text>
+            <a-text value="Scanned Marker (Real)" position="0 0.24 0" align="center" width="1.45" color="#e4c37a"></a-text>
           </a-entity>
         </a-entity>
 
         <!-- Pedestal 2: AI Stylus Prop (Generated) -->
         <a-entity position="0.54 0 0">
-          <a-box position="0 0.05 0" width="0.82" height="0.10" depth="0.66" color="#1e293b"></a-box>
-          <a-box position="0 0.115 0" width="0.72" height="0.03" depth="0.56" color="#334155"></a-box>
-          <a-box position="0 0.56 0" width="0.50" height="0.86" depth="0.42" color="#0f172a"></a-box>
-          <a-plane position="0 0.78 0.215" width="0.44" height="0.20" color="#020617">
-            <a-text value="AI STYLUS PROP\nModel Generatif 3D" position="0 0 0.01" align="center" anchor="center" width="0.85" color="#bae6fd"></a-text>
+          <a-box position="0 0.05 0" width="0.82" height="0.10" depth="0.66" color="#293632"></a-box>
+          <a-box position="0 0.115 0" width="0.72" height="0.03" depth="0.56" color="#364641"></a-box>
+          <a-box position="0 0.56 0" width="0.50" height="0.86" depth="0.42" color="#1e2a26"></a-box>
+          <a-box position="0 0.48 0" width="0.52" height="0.05" depth="0.44" color="#b58759"></a-box>
+          <a-plane position="0 0.78 0.215" width="0.44" height="0.20" color="#13221e">
+            <a-text value="AI STYLUS PROP\nModel Generatif 3D" position="0 0 0.01" align="center" anchor="center" width="0.85" color="#f6f1e7"></a-text>
           </a-plane>
-          <a-box position="0 1.03 0" width="0.84" height="0.08" depth="0.66" color="#1e293b"></a-box>
-          <a-box position="0 1.072 0" width="0.85" height="0.012" depth="0.67" color="#38bdf8"></a-box>
-          <a-box position="0 1.09 0" width="0.74" height="0.03" depth="0.52" color="#020617"></a-box>
-          <a-box position="-0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475569"></a-box>
-          <a-box position="0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475569"></a-box>
+          <a-box position="0 1.03 0" width="0.84" height="0.08" depth="0.66" color="#293632"></a-box>
+          <a-box position="0 1.072 0" width="0.85" height="0.014" depth="0.67" color="#c89b52"></a-box>
+          <a-box position="0 1.09 0" width="0.74" height="0.03" depth="0.52" color="#13221e"></a-box>
+          <a-box position="-0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475550"></a-box>
+          <a-box position="0.18 1.12 0" width="0.04" height="0.04" depth="0.14" color="#475550"></a-box>
           <a-entity id="generated-prop" position="0 1.14 0">
             <a-entity rotation="0 90 0">
               <a-gltf-model src="gen_fitted.glb" position="0 0.045 -0.325" scale="5 5 5"></a-gltf-model>
             </a-entity>
-            <a-text value="AI Stylus Prop (Generated)" position="0 0.24 0" align="center" width="1.55" color="#bae6fd"></a-text>
+            <a-text value="AI Stylus Prop (Generated)" position="0 0.24 0" align="center" width="1.55" color="#f6f1e7"></a-text>
           </a-entity>
         </a-entity>
       </a-entity>
@@ -1118,8 +1110,13 @@
       if (!hudEl) return;
       const next = typeof forceCollapsed === 'boolean' ? forceCollapsed : !hudEl.classList.contains('hud-collapsed');
       hudEl.classList.toggle('hud-collapsed', next);
-      if (btn) btn.textContent = next ? '▸' : '▾';
+      if (btn) {
+        btn.innerHTML = next
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+      }
     }
+    window.toggleHudCollapse = toggleHudCollapse;
 
     window.addEventListener('keydown', (e) => {
       if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
@@ -1238,14 +1235,14 @@
 
       INK_COLORS.forEach((c) => {
         const ring = vrColorHighlights[c.hex];
-        if (ring) ring.setAttribute('color', c.hex === inkState.color ? '#ffffff' : '#1e293b');
+        if (ring) ring.setAttribute('color', c.hex === inkState.color ? '#f6f1e7' : '#213630');
         const btn2d = document.getElementById('hud-ink-col-' + c.id);
         if (btn2d) btn2d.classList.toggle('active', c.hex === inkState.color);
       });
 
       INK_THICKNESSES.forEach((t) => {
         const btn3d = vrSizeButtons[t.id];
-        if (btn3d) btn3d.setAttribute('color', t.id === inkState.sizeId ? '#0284c7' : '#1e293b');
+        if (btn3d) btn3d.setAttribute('color', t.id === inkState.sizeId ? '#1f6353' : '#213630');
         const bar3d = vrSizeBarPreviews[t.id];
         if (bar3d) bar3d.setAttribute('color', inkState.color);
         const btn2d = document.getElementById('hud-ink-size-' + t.id);
@@ -1308,43 +1305,43 @@
       const panel = document.getElementById('vr-ink-panel');
       if (!panel || panel.childElementCount) { syncInkUI(); return; }
 
-      mkEl('a-box', { width: 1.86, height: 1.04, depth: 0.06, color: '#0b1324', 'smartboard-surface': 'accentColor: #38bdf8' }, panel);
+      mkEl('a-box', { width: 1.86, height: 1.04, depth: 0.06, color: '#162722', 'smartboard-surface': 'accentColor: #c89b52' }, panel);
       if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
         window.SmartboardUI.decorateBoard(panel, {
           width: 1.86, height: 1.04, depth: 0.06,
-          accentColor: '#38bdf8', stand: false, tray: false
+          accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+          stand: false, tray: false
         });
       }
       mkEl('a-plane', {
-        position: '0 0.40 0.036', width: 1.74, height: 0.15,
-        'bold-title-banner': 'text: PENGATURAN PENA; color: #f8fafc; bg: #0f172a; fontSize: 50; width: 1024; height: 120'
+        position: '0 0.40 0.036', width: 1.74, height: 0.16,
+        'panel-header-canvas': 'title: Pengaturan Tinta; bg: #142420; color: #f6f1e7; accent: #c89b52; fontSize: 48; width: 1024; height: 140'
       }, panel);
-      mkEl('a-plane', { position: '0 0.30 0.035', width: 1.74, height: 0.008, color: '#38bdf8' }, panel);
       vrInkStatusText = mkEl('a-text', {
-        value: 'Aktif: Biru · Sedang',
-        position: '0.84 0.21 0.04', width: 1.35, color: '#38bdf8', anchor: 'right', align: 'right'
+        value: 'Aktif: Biru - Sedang',
+        position: '0.84 0.21 0.04', width: 1.35, color: '#e4c37a', anchor: 'right', align: 'right'
       }, panel);
 
       mkEl('a-text', {
-        value: 'Warna Tinta:', position: '-0.84 0.21 0.04', width: 1.25, color: '#94a3b8', anchor: 'left'
+        value: 'Warna Tinta:', position: '-0.84 0.21 0.04', width: 1.25, color: '#b9c6c0', anchor: 'left'
       }, panel);
 
       INK_COLORS.forEach((c, idx) => {
         const x = -0.71 + idx * 0.284;
         const y = 0.06;
         const border = mkEl('a-plane', {
-          position: x + ' ' + y + ' 0.036', width: 0.256, height: 0.21, color: '#1e293b'
+          position: x + ' ' + y + ' 0.036', width: 0.256, height: 0.21, color: '#213630'
         }, panel);
         vrColorHighlights[c.hex] = border;
 
         const btn = mkEl('a-plane', {
           class: 'clickable',
           position: x + ' ' + y + ' 0.042',
-          width: 0.23, height: 0.184, color: '#020617'
+          width: 0.23, height: 0.184, color: '#111f1b'
         }, panel);
         mkEl('a-plane', { position: '0 0.03 0.008', width: 0.17, height: 0.085, color: c.hex }, btn);
         mkEl('a-text', {
-          value: c.label, position: '0 -0.052 0.008', width: 0.72, align: 'center', anchor: 'center', color: '#e2e8f0'
+          value: c.label, position: '0 -0.052 0.008', width: 0.72, align: 'center', anchor: 'center', color: '#f6f1e7'
         }, btn);
 
         btn.addEventListener('click', () => setInkColor(c.hex));
@@ -1354,7 +1351,7 @@
       });
 
       mkEl('a-text', {
-        value: 'Ketebalan Tinta:', position: '-0.84 -0.14 0.04', width: 1.25, color: '#94a3b8', anchor: 'left'
+        value: 'Ketebalan Tinta:', position: '-0.84 -0.14 0.04', width: 1.25, color: '#b9c6c0', anchor: 'left'
       }, panel);
 
       INK_THICKNESSES.forEach((t, idx) => {
@@ -1363,7 +1360,7 @@
         const btn = mkEl('a-plane', {
           class: 'clickable',
           position: x + ' ' + y + ' 0.042',
-          width: 0.51, height: 0.20, color: '#1e293b'
+          width: 0.51, height: 0.20, color: '#213630'
         }, panel);
         vrSizeButtons[t.id] = btn;
 
@@ -1398,97 +1395,16 @@
         if (e && e.components && e.components.raycaster) e.components.raycaster.refreshObjects();
       });
     }
+    window.refreshSceneRaycasters = refreshSceneRaycasters;
 
-    // Pop-up Awal (2D Dialog + 3D Floating Panel)
-    let startupPopupOpen = true;
-    let startupPopupTimer = null;
-
-    function dismissStartupPopup(keep3D) {
-      const dlg = document.getElementById('vr-start-dialog');
-      if (dlg && dlg.open) {
-        try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); }
-      }
-      if (keep3D === true) return;
-      if (!startupPopupOpen) return;
+    // Pop-up Awal digantikan oleh GuideTour Editorial Welcome Card
+    let startupPopupOpen = false;
+    function dismissStartupPopup() {
       startupPopupOpen = false;
-      if (startupPopupTimer) {
-        clearInterval(startupPopupTimer);
-        startupPopupTimer = null;
+      if (window.GuideTour && typeof window.GuideTour.dismissWelcome === 'function') {
+        window.GuideTour.dismissWelcome();
       }
-      const vrPopup = document.getElementById('vr-welcome-popup');
-      if (vrPopup) vrPopup.setAttribute('visible', 'false');
-      ['vr-popup-card', 'vr-popup-close-btn'].forEach((id) => {
-        const elBtn = document.getElementById(id);
-        if (elBtn) elBtn.classList.remove('clickable');
-      });
-      refreshSceneRaycasters();
     }
-
-    function initStartupPopup() {
-      const dlg = document.getElementById('vr-start-dialog');
-      const closeBtn = document.getElementById('vr-popup-close-btn');
-      if (closeBtn) {
-        closeBtn.addEventListener('mouseenter', () => closeBtn.object3D.scale.set(1.08, 1.08, 1));
-        closeBtn.addEventListener('mouseleave', () => closeBtn.object3D.scale.set(1, 1, 1));
-      }
-
-      if (dlg) {
-        if (typeof dlg.showModal === 'function') {
-          try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
-        } else {
-          dlg.setAttribute('open', '');
-        }
-        dlg.addEventListener('close', () => {
-          if (startupPopupOpen && !(mainScene && mainScene.is('vr-mode'))) {
-            dismissStartupPopup();
-          }
-        });
-        // Mandatory fallback untuk browser tanpa closedBy (mis. Safari)
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
-          dlg.addEventListener('click', (event) => {
-            if (event.target !== dlg) return;
-            const rect = dlg.getBoundingClientRect();
-            const inside = (
-              rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
-              rect.left <= event.clientX && event.clientX <= rect.left + rect.width
-            );
-            if (!inside) dismissStartupPopup();
-          });
-        }
-      }
-
-      // Klik area luar di 3D canvas untuk menutup panel 3D
-      if (mainScene) {
-        mainScene.addEventListener('enter-vr', () => {
-          // Tutup overlay 2D saat masuk VR; biarkan panel 3D terlihat sampai ditutup/waktu habis
-          dismissStartupPopup(true);
-        });
-        mainScene.addEventListener('click', (ev) => {
-          if (!startupPopupOpen) return;
-          const t = ev.target;
-          if (t && (t.id === 'vr-popup-card' || t.id === 'vr-popup-close-btn' || (t.closest && t.closest('#vr-welcome-popup')))) {
-            return;
-          }
-          dismissStartupPopup();
-        });
-      }
-
-      let remaining = 25;
-      startupPopupTimer = setInterval(() => {
-        remaining -= 1;
-        if (remaining <= 0) {
-          dismissStartupPopup();
-          return;
-        }
-        const msg = 'Tutup otomatis dalam ' + remaining + ' dtk';
-        const c2d = document.getElementById('vr-start-countdown');
-        const c3d = document.getElementById('vr-popup-countdown');
-        if (c2d) c2d.textContent = msg;
-        if (c3d) c3d.setAttribute('value', msg);
-      }, 1000);
-    }
-
-    initStartupPopup();
 
     // Tombol Keluar Fullscreen / VR di posisi pojok kanan bawah & 3D VR
     function exitFullscreenOrVR() {
@@ -1619,10 +1535,10 @@
         if (mb && mb.classList.contains('open')) ModulBelajar.tutup();
       }
 
-      const navColors = { beranda: '#0284c7', modul: '#7c3aed', grafik: '#0891b2', bangun: '#0d9488' };
+      const navColors = { beranda: '#1f6353', modul: '#c65d3b', grafik: '#265c69', bangun: '#8f5b34' };
       ['beranda', 'modul', 'grafik', 'bangun'].forEach((k) => {
         const elNav = document.getElementById('vr-nav-' + k);
-        if (elNav) elNav.setAttribute('color', k === tab ? navColors[k] : '#1e293b');
+        if (elNav) elNav.setAttribute('color', k === tab ? navColors[k] : '#223630');
       });
 
       if (typeof playTone === 'function') playTone(580, 0.07);
@@ -1639,13 +1555,15 @@
         if (berandaBoard) {
           window.SmartboardUI.decorateBoard(berandaBoard, {
             width: 3.6, height: 2.36, depth: 0.08,
-            accentColor: '#38bdf8', stand: true, boardCenterY: 1.82, tray: true, markers: true
+            accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+            stand: true, boardCenterY: 1.82, tray: true, markers: true
           });
         }
         if (berandaAiBoard) {
           window.SmartboardUI.decorateBoard(berandaAiBoard, {
             width: 1.95, height: 2.20, depth: 0.08,
-            accentColor: '#34d399', stand: true, boardCenterY: 1.82, tray: true, markers: false
+            accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+            stand: true, boardCenterY: 1.82, tray: true, markers: false
           });
         }
       }
@@ -1810,7 +1728,7 @@
         btn.classList.toggle('clickable', vrSettingsOpen);
       });
       const navBtn = document.getElementById('vr-nav-settings');
-      if (navBtn) navBtn.setAttribute('color', vrSettingsOpen ? '#0284c7' : '#334155');
+      if (navBtn) navBtn.setAttribute('color', vrSettingsOpen ? '#c65d3b' : '#2c423b');
       syncSensitivityUI();
       if (typeof playTone === 'function') playTone(vrSettingsOpen ? 620 : 480, 0.06);
       refreshSceneRaycasters();
@@ -1918,12 +1836,13 @@
       listeningVoice = active;
       const hudBtn = document.getElementById('ai-mic-btn');
       if (hudBtn) {
-        hudBtn.innerText = active ? '⏹️ Berhenti' : '🎙️ Suara';
-        hudBtn.style.background = active ? '#dc2626' : '#059669';
+        hudBtn.innerText = active ? 'Berhenti' : 'Suara';
+        hudBtn.style.background = active ? '#a63a33' : '#c65d3b';
+        hudBtn.style.borderColor = active ? '#a63a33' : '#c65d3b';
       }
       const vrBtn = document.getElementById('vr-ai-mic-btn');
       const vrLbl = document.getElementById('vr-ai-mic-label');
-      if (vrBtn) vrBtn.setAttribute('color', active ? '#dc2626' : '#059669');
+      if (vrBtn) vrBtn.setAttribute('color', active ? '#a63a33' : '#c65d3b');
       if (vrLbl) vrLbl.setAttribute('value', active ? 'Mendengarkan...' : 'Tanya Suara (Mic)');
       if (statusMsg) {
         const sub2d = document.getElementById('ai-subtitle');
@@ -1953,7 +1872,7 @@
         voiceRec.lang = 'id-ID';
         voiceRec.interimResults = false;
         voiceRec.maxAlternatives = 1;
-        setMicUI(true, '🎙️ Mendengarkan pertanyaan Anda...');
+        setMicUI(true, 'Mendengarkan pertanyaan Anda...');
         document.getElementById('ai-box').style.display = 'block';
 
         voiceRec.onresult = (ev) => {
@@ -2025,8 +1944,10 @@
       ttsEnabled = !ttsEnabled;
       const btn = document.getElementById('tts-toggle');
       if (btn) {
-        btn.innerText = ttsEnabled ? '🔊 TTS: ON' : '🔇 TTS: OFF';
-        btn.style.background = ttsEnabled ? '#334155' : '#7f1d1d';
+        btn.innerText = ttsEnabled ? 'TTS: ON' : 'TTS: OFF';
+        btn.style.background = ttsEnabled ? '#1c5245' : '#fbeae6';
+        btn.style.color = ttsEnabled ? '#faf7f0' : '#a63a33';
+        btn.style.borderColor = ttsEnabled ? '#1c5245' : '#ecc6bc';
       }
       if (!ttsEnabled && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -2110,9 +2031,19 @@
   <script src="modul/data/fisika.js"></script>
   <script src="modul/data/kimia.js"></script>
   <script src="modul/ai-tutor.js?v=2"></script>
-  <script src="modul/lingkungan-kelas.js?v=7"></script>
-  <script src="modul/modul-belajar.js?v=7"></script>
-  <script src="modul/grafik-3d.js?v=10"></script>
-  <script src="modul/bangunan-3d.js?v=1"></script>
+  <script src="modul/lingkungan-kelas.js?v=8"></script>
+  <script src="modul/modul-belajar.js?v=8"></script>
+  <script src="modul/grafik-3d.js?v=11"></script>
+  <script src="modul/bangunan-3d.js?v=2"></script>
+  <script src="modul/guide-tour.js?v=1"></script>
+  <script>
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (window.GuideTour && typeof window.GuideTour.init === 'function') window.GuideTour.init();
+      });
+    } else if (window.GuideTour && typeof window.GuideTour.init === 'function') {
+      window.GuideTour.init();
+    }
+  </script>
 </body>
 </html>

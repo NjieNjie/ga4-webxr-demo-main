@@ -416,8 +416,8 @@
   const W = { boardW: 2.64, boardH: 2.48 };
   const vr = { ready: false };
   const WARNA = {
-    tombol: '#1e293b', aktif: '#0284c7', kembali: '#334155', utama: '#059669', mati: '#162032',
-    opsi: '#162238', benar: '#059669', salah: '#dc2626'
+    tombol: '#213630', aktif: '#1f6353', kembali: '#324841', utama: '#c65d3b', mati: '#172723',
+    opsi: '#1b2e28', benar: '#276749', salah: '#a63a33'
   };
 
   // Font bawaan A-Frame hanya berisi karakter ASCII
@@ -448,20 +448,20 @@
 
   function tombol(parent, x, y, w, h, size) {
     const plane = el('a-plane', { position: x + ' ' + y + ' 0.055', width: w, height: h, color: WARNA.tombol, visible: 'false' }, parent);
-    const border = el('a-plane', { position: '0 0 -0.004', width: w + 0.024, height: h + 0.024, color: '#334155' }, plane);
+    const border = el('a-plane', { position: '0 0 -0.004', width: w + 0.024, height: h + 0.024, color: '#3b524b' }, plane);
     const label = el('a-text', {
       value: '', position: '0 0 0.02', width: w * 0.94, 'wrap-count': Math.round(w * 0.94 / (size || 0.045)),
-      align: 'center', anchor: 'center', color: '#ffffff'
+      align: 'center', anchor: 'center', color: '#f6f1e7'
     }, plane);
     const b = { plane: plane, border: border, label: label, aksi: null, tampil: false };
     plane.addEventListener('click', () => { if (b.tampil && b.aksi) b.aksi(); });
     plane.addEventListener('mouseenter', () => {
       plane.object3D.scale.set(1.025, 1.04, 1);
-      border.setAttribute('color', '#38bdf8');
+      border.setAttribute('color', '#ddb25c');
     });
     plane.addEventListener('mouseleave', () => {
       plane.object3D.scale.set(1, 1, 1);
-      border.setAttribute('color', '#334155');
+      border.setAttribute('color', '#3b524b');
     });
     return b;
   }
@@ -482,19 +482,19 @@
     if (!board) return;
     const hw = W.boardW / 2;
     el('a-box', {
-      width: W.boardW, height: W.boardH, depth: 0.08, color: '#0b1324',
-      'smartboard-surface': 'accentColor: #10b981'
+      width: W.boardW, height: W.boardH, depth: 0.08, color: '#162722',
+      'smartboard-surface': 'accentColor: #c89b52'
     }, board);
     if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
       window.SmartboardUI.decorateBoard(board, {
         width: W.boardW, height: W.boardH, depth: 0.08,
-        accentColor: '#10b981', stand: true, boardCenterY: 1.76, tray: true, markers: true
+        accentColor: '#c89b52', frameColor: '#b58759', trimColor: '#2b241d',
+        stand: true, boardCenterY: 1.76, tray: true, markers: true
       });
     }
-    el('a-plane', { position: '0 1.03 0.044', width: W.boardW - 0.08, height: 0.34, color: '#111c33' }, board);
+    el('a-plane', { position: '0 1.03 0.044', width: W.boardW - 0.08, height: 0.34, color: '#142420' }, board);
     el('a-plane', {
-      position: '0 0.858 0.048', width: W.boardW - 0.08, height: 0.01,
-      material: 'color: #10b981; emissive: #10b981; emissiveIntensity: 0.45; shader: flat'
+      position: '0 0.858 0.048', width: W.boardW - 0.08, height: 0.008, color: '#c89b52'
     }, board);
     if (window.XRCollider && typeof window.XRCollider.setTabBoxes === 'function') {
       window.XRCollider.setTabBoxes('modul', [
@@ -502,9 +502,9 @@
       ]);
     }
 
-    vr.judul = teks(board, { x: -hw + 0.1, y: 1.08, w: 1.5, size: 0.06, color: '#34d399' });
-    vr.status = teks(board, { x: hw - 0.1, y: 1.08, w: 1.0, size: 0.04, color: '#94a3b8', anchor: 'right' });
-    vr.sub = teks(board, { x: -hw + 0.1, y: 0.95, w: 2.4, size: 0.05, color: '#f8fafc' });
+    vr.judul = teks(board, { x: -hw + 0.1, y: 1.08, w: 1.5, size: 0.06, color: '#e4c37a' });
+    vr.status = teks(board, { x: hw - 0.1, y: 1.08, w: 1.0, size: 0.04, color: '#b9c6c0', anchor: 'right' });
+    vr.sub = teks(board, { x: -hw + 0.1, y: 0.95, w: 2.4, size: 0.05, color: '#f6f1e7' });
 
     // Baris tab: [< Daftar Bab] [Materi] [Soal] [Review]
     vr.tabs = [
@@ -525,20 +525,20 @@
     vr.isi = teks(board, { x: -hw + 0.15, y: 0.42, w: 2.3, size: 0.044, color: '#e2e8f0', baseline: 'top' });
 
     // Panggung visual 3D interaktif (untuk bagian materi yang memiliki visualInteraktif)
-    vr.visualStage = el('a-plane', { position: '0 -0.24 0.05', width: 2.25, height: 0.62, color: '#1e293b', visible: 'false' }, board);
+    vr.visualStage = el('a-plane', { position: '0 -0.24 0.05', width: 2.25, height: 0.62, color: '#142420', visible: 'false' }, board);
     vr.visualObjs = el('a-entity', { position: '0 0.09 0.04' }, vr.visualStage);
-    vr.visualCaption = teks(vr.visualStage, { x: 0, y: -0.17, z: 0.02, w: 2.1, size: 0.04, color: '#93c5fd', anchor: 'center', align: 'center', baseline: 'center' });
+    vr.visualCaption = teks(vr.visualStage, { x: 0, y: -0.17, z: 0.02, w: 2.1, size: 0.04, color: '#e4c37a', anchor: 'center', align: 'center', baseline: 'center' });
     vr.visualBtn = tombol(board, 0, -0.71, 1.45, 0.2, 0.042);
 
     // Area soal
-    vr.tanya = teks(board, { x: -hw + 0.15, y: 0.56, w: 2.3, size: 0.052, color: '#ffffff', baseline: 'top' });
+    vr.tanya = teks(board, { x: -hw + 0.15, y: 0.56, w: 2.3, size: 0.052, color: '#f6f1e7', baseline: 'top' });
     vr.opsi = [
       tombol(board, -0.58, 0.04, 1.1, 0.24, 0.05),
       tombol(board, 0.58, 0.04, 1.1, 0.24, 0.05),
       tombol(board, -0.58, -0.25, 1.1, 0.24, 0.05),
       tombol(board, 0.58, -0.25, 1.1, 0.24, 0.05)
     ];
-    vr.feedback = teks(board, { x: -hw + 0.15, y: -0.43, w: 2.3, size: 0.042, color: '#94a3b8', baseline: 'top' });
+    vr.feedback = teks(board, { x: -hw + 0.15, y: -0.43, w: 2.3, size: 0.042, color: '#b9c6c0', baseline: 'top' });
 
     // Navigasi bawah: kiri, tengah, kanan
     vr.nav = [
@@ -692,7 +692,7 @@
       }
       vr.isi.setAttribute('value', teksVR(isi));
       if (S.page > 0) aturTombol(vr.nav[0], { label: '< Sebelumnya', aksi: () => halaman(-1) });
-      aturTombol(vr.nav[1], { label: 'Dengarkan', color: '#0284c7', aksi: () => dengarkanBagian(S.page) });
+      aturTombol(vr.nav[1], { label: 'Dengarkan', color: '#265c69', aksi: () => dengarkanBagian(S.page) });
       aturTombol(vr.nav[2], { label: last ? 'Mulai Soal >' : 'Berikutnya >', color: last ? WARNA.utama : WARNA.aktif, aksi: () => halaman(1) });
     } else if (S.tab === 'soal') {
       if (S.selesai) {
