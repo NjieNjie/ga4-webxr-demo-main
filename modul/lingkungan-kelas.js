@@ -239,10 +239,12 @@
     el('a-box', { position: '0 2.3 -6.7', width: 14, height: 4.6, depth: 0.18, color: '#efe2d0' }, root);
     el('a-box', { position: '0 0.475 -6.68', width: 13.9, height: 0.95, depth: 0.20, color: '#d8be9e' }, root);
     el('a-box', { position: '0 0.97 -6.66', width: 13.9, height: 0.05, depth: 0.22, color: '#bfa07e' }, root);
-    el('a-box', { position: '0 4.02 -6.58', width: 5.6, height: 0.34, depth: 0.06, color: '#0f172a' }, root);
+    el('a-box', { position: '0 4.28 -6.58', width: 5.4, height: 0.30, depth: 0.06, color: '#0f172a' }, root);
+    el('a-plane', { position: '0 4.44 -6.545', width: 5.44, height: 0.018, material: 'color: #38bdf8; emissive: #38bdf8; emissiveIntensity: 0.45; shader: flat' }, root);
+    el('a-plane', { position: '0 4.12 -6.545', width: 5.44, height: 0.012, color: '#1e293b' }, root);
     el('a-text', {
       value: 'LABORATORIUM BELAJAR INTERAKTIF STEM XR',
-      position: '0 4.02 -6.54', align: 'center', anchor: 'center', width: 5.2, color: '#38bdf8'
+      position: '0 4.28 -6.54', align: 'center', anchor: 'center', width: 5.0, color: '#38bdf8'
     }, root);
     [-4.8, 4.8].forEach((x) => {
       el('a-box', { position: x + ' 2.5 -6.60', width: 0.14, height: 3.0, depth: 0.06, color: '#cfa982' }, root);
@@ -253,9 +255,13 @@
     el('a-box', { position: '0 0.475 7.08', width: 13.9, height: 0.95, depth: 0.20, color: '#d8be9e' }, root);
     el('a-box', { position: '0 0.97 7.06', width: 13.9, height: 0.05, depth: 0.22, color: '#bfa07e' }, root);
     el('a-box', { position: '0 2.35 6.99', width: 4.2, height: 1.5, depth: 0.05, color: '#064e3b' }, root);
+    el('a-box', { position: '0 3.13 6.98', width: 4.34, height: 0.07, depth: 0.08, color: '#b59472' }, root);
+    el('a-box', { position: '0 1.57 6.98', width: 4.34, height: 0.07, depth: 0.14, color: '#b59472' }, root);
+    el('a-box', { position: '-2.135 2.35 6.98', width: 0.07, height: 1.5, depth: 0.08, color: '#b59472' }, root);
+    el('a-box', { position: '2.135 2.35 6.98', width: 0.07, height: 1.5, depth: 0.08, color: '#b59472' }, root);
     el('a-text', {
       value: 'AREA KARYA & CATATAN KELAS',
-      position: '0 2.90 6.96', align: 'center', anchor: 'center', width: 3.4, color: '#a7f3d0'
+      position: '0 2.90 6.95', align: 'center', anchor: 'center', width: 3.4, color: '#a7f3d0'
     }, root);
 
     // 4. Dinding kiri & kanan dengan jendela
@@ -301,6 +307,25 @@
 
     // 9. Pemandangan 3D luar jendela (halaman rumput, pepohonan, bangku taman, & awan)
     buildOutdoorScenery(root);
+
+    // 10. Daftarkan collider furnitur kelas agar tidak bisa ditembus
+    if (window.XRCollider && typeof window.XRCollider.setStaticBoxes === 'function') {
+      const staticBoxes = [
+        { id: 'shelf-left', cx: -6.35, cz: 0.2, hx: 0.22, hz: 0.78, rotDeg: 0 },
+        { id: 'shelf-right', cx: 6.35, cz: 0.2, hx: 0.22, hz: 0.78, rotDeg: 0 },
+        { id: 'plant-fl', cx: -6.1, cz: -5.9, hx: 0.28, hz: 0.28, rotDeg: 0 },
+        { id: 'plant-fr', cx: 6.1, cz: -5.9, hx: 0.28, hz: 0.28, rotDeg: 0 },
+        { id: 'plant-bl', cx: -6.1, cz: 6.3, hx: 0.28, hz: 0.28, rotDeg: 0 },
+        { id: 'plant-br', cx: 6.1, cz: 6.3, hx: 0.28, hz: 0.28, rotDeg: 0 }
+      ];
+      [-4.3, -1.9, 1.9, 4.3].forEach((dx, ci) => {
+        [2.7, 4.9].forEach((dz, ri) => {
+          staticBoxes.push({ id: 'desk-' + ri + '-' + ci, cx: dx, cz: dz, hx: 0.58, hz: 0.32, rotDeg: 0 });
+          staticBoxes.push({ id: 'chair-' + ri + '-' + ci, cx: dx, cz: dz + 0.56, hx: 0.26, hz: 0.25, rotDeg: 0 });
+        });
+      });
+      window.XRCollider.setStaticBoxes(staticBoxes);
+    }
   }
 
   function buildOutdoorTree(parent, x, z, scale) {

@@ -691,7 +691,16 @@
 
     // 1. Panel Kalkulator 3D (Kiri, diseimbangkan di tengah bersama hologram lebar)
     const panel = el('a-entity', { position: '-2.92 0.06 0', rotation: '0 20 0' }, station);
-    el('a-box', { width: 1.68, height: 2.24, depth: 0.08, color: '#0f172a' }, panel);
+    el('a-box', {
+      width: 1.68, height: 2.24, depth: 0.08, color: '#0b1324',
+      'smartboard-surface': 'accentColor: #22d3ee'
+    }, panel);
+    if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
+      window.SmartboardUI.decorateBoard(panel, {
+        width: 1.68, height: 2.24, depth: 0.08,
+        accentColor: '#22d3ee', stand: true, boardCenterY: 1.60, tray: false
+      });
+    }
     teks(panel, { x: -0.76, y: 0.99, w: 1.5, size: 0.052, color: '#38bdf8', value: 'GRAFIK 2D & 3D (KALKULATOR)' });
     vrStatus = teks(panel, { x: -0.76, y: 0.88, w: 1.52, size: 0.035, color: '#34d399', value: statusText });
 
@@ -735,6 +744,11 @@
     const baseD = HALF_Z * 2 + 0.14;
     const baseY = -(HALF_Y + 0.06);
     el('a-box', { position: '0 ' + baseY + ' 0', width: baseW, height: 0.08, depth: baseD, color: '#0f172a' }, stage);
+    // Lis aksen cyan tipis pada tepi atas alas akuarium plotter
+    el('a-box', {
+      position: '0 ' + (baseY + 0.042) + ' 0', width: baseW + 0.02, height: 0.01, depth: baseD + 0.02,
+      material: 'color: #22d3ee; emissive: #06b6d4; emissiveIntensity: 0.35; shader: flat'
+    }, stage);
     // Kaca gelap transparan menyelubungi seluruh kotak plotter (efek akuarium kaca gelap)
     el('a-box', {
       position: '0 0 0',
@@ -751,6 +765,13 @@
     plotGroup = plotRoot.object3D;
     buildAxesAndGrid(plotGroup);
     plot(lhsExpr, rhsExpr, true);
+
+    if (window.XRCollider && typeof window.XRCollider.setTabBoxes === 'function') {
+      window.XRCollider.setTabBoxes('grafik', [
+        { id: 'grafik-panel', cx: -2.92, cz: -2.95, hx: 0.92, hz: 0.16, rotDeg: 20, blockPen: true, minY: 0.40, maxY: 2.80 },
+        { id: 'grafik-aquarium', cx: 0.97, cz: -3.50, hx: 2.84, hz: 1.46, rotDeg: 0, blockPen: false }
+      ]);
+    }
   }
 
   function setVRActive(aktif) {

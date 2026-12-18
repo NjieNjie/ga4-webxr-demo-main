@@ -413,11 +413,11 @@
   // ------------------------------------------------------------------
   // Papan 3D (VR). Dibangun sekali, isinya diperbarui setiap render.
   // ------------------------------------------------------------------
-  const W = { boardW: 2.6, boardH: 2.5 };
+  const W = { boardW: 2.64, boardH: 2.48 };
   const vr = { ready: false };
   const WARNA = {
-    tombol: '#334155', aktif: '#2563eb', kembali: '#475569', utama: '#10b981', mati: '#1e293b',
-    opsi: '#1e293b', benar: '#059669', salah: '#b91c1c'
+    tombol: '#1e293b', aktif: '#0284c7', kembali: '#334155', utama: '#059669', mati: '#162032',
+    opsi: '#162238', benar: '#059669', salah: '#dc2626'
   };
 
   // Font bawaan A-Frame hanya berisi karakter ASCII
@@ -447,15 +447,22 @@
   }
 
   function tombol(parent, x, y, w, h, size) {
-    const plane = el('a-plane', { position: x + ' ' + y + ' 0.05', width: w, height: h, color: WARNA.tombol, visible: 'false' }, parent);
+    const plane = el('a-plane', { position: x + ' ' + y + ' 0.055', width: w, height: h, color: WARNA.tombol, visible: 'false' }, parent);
+    const border = el('a-plane', { position: '0 0 -0.004', width: w + 0.024, height: h + 0.024, color: '#334155' }, plane);
     const label = el('a-text', {
       value: '', position: '0 0 0.02', width: w * 0.94, 'wrap-count': Math.round(w * 0.94 / (size || 0.045)),
       align: 'center', anchor: 'center', color: '#ffffff'
     }, plane);
-    const b = { plane: plane, label: label, aksi: null, tampil: false };
+    const b = { plane: plane, border: border, label: label, aksi: null, tampil: false };
     plane.addEventListener('click', () => { if (b.tampil && b.aksi) b.aksi(); });
-    plane.addEventListener('mouseenter', () => plane.object3D.scale.set(1.04, 1.08, 1));
-    plane.addEventListener('mouseleave', () => plane.object3D.scale.set(1, 1, 1));
+    plane.addEventListener('mouseenter', () => {
+      plane.object3D.scale.set(1.025, 1.04, 1);
+      border.setAttribute('color', '#38bdf8');
+    });
+    plane.addEventListener('mouseleave', () => {
+      plane.object3D.scale.set(1, 1, 1);
+      border.setAttribute('color', '#334155');
+    });
     return b;
   }
 
@@ -474,8 +481,26 @@
     const board = document.getElementById('vr-modul-board');
     if (!board) return;
     const hw = W.boardW / 2;
-    el('a-box', { width: W.boardW, height: W.boardH, depth: 0.08, color: '#0f172a' }, board);
-    el('a-plane', { position: '0 0.86 0.045', width: W.boardW - 0.1, height: 0.005, color: '#334155' }, board);
+    el('a-box', {
+      width: W.boardW, height: W.boardH, depth: 0.08, color: '#0b1324',
+      'smartboard-surface': 'accentColor: #10b981'
+    }, board);
+    if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
+      window.SmartboardUI.decorateBoard(board, {
+        width: W.boardW, height: W.boardH, depth: 0.08,
+        accentColor: '#10b981', stand: true, boardCenterY: 1.76, tray: true, markers: true
+      });
+    }
+    el('a-plane', { position: '0 1.03 0.044', width: W.boardW - 0.08, height: 0.34, color: '#111c33' }, board);
+    el('a-plane', {
+      position: '0 0.858 0.048', width: W.boardW - 0.08, height: 0.01,
+      material: 'color: #10b981; emissive: #10b981; emissiveIntensity: 0.45; shader: flat'
+    }, board);
+    if (window.XRCollider && typeof window.XRCollider.setTabBoxes === 'function') {
+      window.XRCollider.setTabBoxes('modul', [
+        { id: 'modul-board', cx: 0, cz: -2.55, hx: 1.42, hz: 0.16, rotDeg: 0, blockPen: true, minY: 0.45, maxY: 3.08 }
+      ]);
+    }
 
     vr.judul = teks(board, { x: -hw + 0.1, y: 1.08, w: 1.5, size: 0.06, color: '#34d399' });
     vr.status = teks(board, { x: hw - 0.1, y: 1.08, w: 1.0, size: 0.04, color: '#94a3b8', anchor: 'right' });

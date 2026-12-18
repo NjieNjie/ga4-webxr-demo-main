@@ -433,7 +433,26 @@
     }
     updateUI();
     saveState();
+    syncBlockColliders();
     refreshRaycasters();
+  }
+
+  function syncBlockColliders() {
+    if (!window.XRCollider || typeof window.XRCollider.setDynamicBoxes !== 'function') return;
+    const list = [];
+    for (const b of blocks.values()) {
+      if (b.gy < 0 || b.gy > 3) continue;
+      if (b.shape === 'pelat' && b.gy === 0) continue;
+      list.push({
+        id: 'voxel-' + b.gx + '-' + b.gy + '-' + b.gz,
+        cx: 0.85 + (b.gx - 4.5) * STEP,
+        cz: -3.15 + (b.gz - 4.5) * STEP,
+        hx: 0.25,
+        hz: 0.25,
+        rotDeg: 0
+      });
+    }
+    window.XRCollider.setDynamicBoxes('bangun', list);
   }
 
   function loadPreset(presetId) {
@@ -457,6 +476,7 @@
     }
     updateUI();
     saveState();
+    syncBlockColliders();
     refreshRaycasters();
     if (typeof window.playTone === 'function') window.playTone(420, 0.06);
   }
@@ -672,6 +692,7 @@
     if (changed) {
       updateUI();
       saveState();
+      syncBlockColliders();
       refreshRaycasters();
     }
   }
@@ -709,7 +730,22 @@
 
     // 1. Panel Kontrol 3D di sebelah kiri meja bangunan
     const panel = el('a-entity', { id: 'vr-build-panel', position: '-2.78 1.56 -2.25', rotation: '0 28 0' }, station);
-    el('a-plane', { width: '1.88', height: '2.22', color: '#0f172a', position: '0 0 -0.02' }, panel);
+    const panelBoard = el('a-entity', { position: '0 0 -0.04' }, panel);
+    el('a-box', {
+      width: '1.88', height: '2.22', depth: '0.08', color: '#0b1324',
+      'smartboard-surface': 'accentColor: #14b8a6'
+    }, panelBoard);
+    if (window.SmartboardUI && typeof window.SmartboardUI.decorateBoard === 'function') {
+      window.SmartboardUI.decorateBoard(panelBoard, {
+        width: 1.88, height: 2.22, depth: 0.08,
+        accentColor: '#14b8a6', stand: true, boardCenterY: 1.56, tray: false
+      });
+    }
+    if (window.XRCollider && typeof window.XRCollider.setTabBoxes === 'function') {
+      window.XRCollider.setTabBoxes('bangun', [
+        { id: 'bangun-panel', cx: -2.78, cz: -2.25, hx: 1.02, hz: 0.16, rotDeg: 28, blockPen: true, minY: 0.40, maxY: 2.75 }
+      ]);
+    }
     addPanelText(panel, { x: 0, y: 0.96, w: 2.0, color: '#38bdf8', value: 'BANGUNAN 3D (VOXEL CAD)' });
     statsVrTextEl = addPanelText(panel, { x: 0, y: 0.81, w: 1.75, color: '#34d399', value: 'Blok: 0 | Tinggi: 0 m | Vol: 0 m3' });
 
